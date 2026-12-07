@@ -6,6 +6,7 @@ Rama `mejora-et` de la copia `Descargas\cat-ia-ET`. La versión EP3 queda conser
 - Correcciones obligatorias implementadas y **validadas en el `.venv` de Miriam**: 140 aprobadas, 0 fallidas, 1 omitida (ver «Validación realizada»).
 - Segunda ronda (observabilidad, métricas, vista segura de input/output y experimento): **validada en Windows con 144 aprobadas, 2 fallidas por la codificación cp1252 y 1 omitida**. Corregida en la tercera ronda.
 - Tercera ronda (codificación permanente, filtro de nombres y direcciones en `catia/privacy.py`, protocolo v1.1 con casos de información parcial): **validada en Windows sin variables UTF-8 temporales: 160 aprobadas, 0 fallidas, 1 omitida, 20,10 s**. **Ronda de correcciones técnicas cerrada el 07/12/2026**; no se harán más cambios funcionales sin autorización.
+- Preparación completada (01:20): 3 commits locales, worktree EP3 y Ollama 0.33.3 con `qwen2.5:1.5b`. La prueba real tardó 21,99 s. Se encontró un truncado de la justificación a 300 caracteres, registrado sin corregir.
 - La mejora experimental (L2/M1) **no** está implementada. El protocolo v1.1 está registrado en [`experiments/ambiguous/PROTOCOLO.md`](../experiments/ambiguous/PROTOCOLO.md); faltan la validación de las etiquetas y las líneas base L0 y L1 con Ollama.
 
 ---
@@ -229,7 +230,7 @@ Fuentes: código de la etiqueta `ep3-original` y evidencia guardada en `reports/
   4. Hacer commit de las evidencias.
   5. Recién entonces, con autorización, implementar M1.
 
-## Etapa siguiente: commits, entorno EP3 y Ollama
+## Etapa siguiente: commits, entorno EP3 y Ollama (completada el 07/12/2026; ver «Preparación completada»)
 
 Autorizada el 07/12/2026: consolidar commits locales, crear el entorno EP3 separado y configurar Ollama con `qwen2.5:1.5b`. **No autorizadas todavía:** las líneas base L0/L1, la implementación de L2 y cualquier push.
 
@@ -358,23 +359,226 @@ Con A, B y C completos, compartir:
 
 No ejecutar L0/L1 ni implementar L2 hasta recibir autorización.
 
-## Etapas posteriores (no autorizadas todavía)
+## Preparación completada (07/12/2026, 01:20)
 
-1. Validar las etiquetas A/P del protocolo con Antonella (sección 9) y hacer commit antes de cualquier línea base.
-2. Ejecutar las líneas base L0 (EP3) y L1 (mejora-et) en la misma sesión y con el mismo servidor:
+Ejecutado por Miriam y verificado por Claude sobre la copia `cat-ia-ET`.
+
+**Commits locales (sin push):**
+
+| Commit | Contenido |
+|---|---|
+| `82dd5c3` | Protocolo v1.1 y ejecutor experimental |
+| `be27b98` | Seguridad, observabilidad y privacidad |
+| `22dd8f7` | Diagnóstico y documentación de mejoras |
+
+Verificado:
+- Autoría: Miriam Hammami.
+- `HEAD = 22dd8f7` en `mejora-et`; `main = e627a83`; `pushurl = DISABLED`.
+- El árbol de trabajo coincide con `HEAD`; solo `reports/et/` queda sin seguimiento (pendiente de revisión).
+- Ningún archivo `.lock`.
+
+**Entorno EP3:** worktree `C:/Users/miria/Downloads/cat-ia-EP3` en `e627a83`, en estado detached. Python importa `catia` desde `cat-ia-EP3` y `injection_rule` no existe, como corresponde a EP3. Desde el entorno de Claude, git marca ese worktree como «prunable» solo porque la ruta de Windows no es visible allí. **No ejecutes `git worktree prune`.**
+
+**Ollama:**
+- Versión 0.33.3, solo CPU, puerto 11435.
+- `.tools/ollama/source.json` registra la release `v0.33.3`, selección CPU.
+- Modelo `qwen2.5:1.5b`, digest `65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b`.
+
+**Prueba real de integración** (`reports/et/llm_smoke_20261207T041925Z.json`, verificada):
+
+| Dato | Valor |
+|---|---|
+| Estado | `draft`, Soporte Técnico, citas `EXT-COOKIE:0` y `EXT-NET:0` |
+| Recuperación / generación / total | 0,92 ms / 21.985,07 ms / 21.992,4 ms |
+| Tokens entrada / salida | 1.340 / 270 |
+| Flujo y prompt | `scripts.smoke_llm` usa el flujo EA1 (`Agent`) con **prompt v3** de `config/rag.json`. **No** reproduce las condiciones del experimento (agente conversacional, ReAct, prompt v5); solo prueba la integración y el rendimiento del modelo |
+
+**Hallazgo registrado, sin corregir:** la justificación termina en «…lo que es relevante y». Mide **exactamente 300 caracteres**.
+- **Causa:** `catia/generation.py`, líneas 54–55, fija `maxLength = 300` para `justification` (y 220 para `summary`, 650 para `suggested_reply`) en el esquema JSON enviado a Ollama. La salida estructurada obliga al modelo a cortar en ese límite aunque la frase no haya terminado. No hubo agotamiento de tokens: salieron 270 de 1.100.
+- **Alcance:** el límite proviene de `f266272` (01/12) y es **idéntico en EP3 y en mejora-et**, así que no altera la comparación L0/L1.
+- **Efecto:** pueden aparecer justificaciones, resúmenes o respuestas truncados. Al revisar la relevancia, conviene anotar si `reply_for_review` termina truncado (650 caracteres).
+- **Corrección propuesta** (pendiente de autorización y fuera de este experimento): ajustar los límites o pedir explícitamente frases completas, y medir el efecto aparte.
+
+## Revisión de condiciones L0/L1 (07/12/2026)
+
+| Condición | L0 (`ep3-original`) | L1 (`mejora-et`) | Estado |
+|---|---|---|---|
+| Servidor / versión / modelo / digest | 11435 / 0.33.3 / `qwen2.5:1.5b` / `65ec0654…` | Igual (mismo servidor) | ✔ Lo registra y compara el ejecutor |
+| Prompt v5 | `70db1edb…` | `70db1edb…` | ✔ |
+| `config/rag.json` | Idéntico | Idéntico | ✔ |
+| `generation.py`, `orchestration.py`, `retrieval.py`, `memory.py`, `schemas.py`, `config.py` | — | Sin diferencias con EP3 | ✔ `git diff e627a83` vacío |
+| Intérprete y paquetes | `cat-ia-ET\.venv` | El mismo | ✔ `requirements.txt` idéntico |
+| Variables del agente | Fijadas por el ejecutor (`lexical`, `react`, ventana 3) | Igual | ✔ Tienen prioridad sobre `.env` |
+| `.env` de `cat-ia-ET` (`OLLAMA_URL=…11434`, `CATIA_PROVIDER=demo`) | No aplica (el worktree no tiene `.env`) | No influye: el ejecutor fija `OLLAMA_URL` (11435 por defecto) y `CATIA_PROVIDER` **antes** de importar `catia` | ✔ El comando además fija `$env:OLLAMA_URL` |
+| Código sin commit | Worktree limpio | Árbol = `HEAD` (`reports/et/` no se versiona y no cuenta) | ✔ `git_dirty_tracked=false` esperado |
+| Detección de inyección en los 29 turnos | Ninguno | Ninguno | ✔ Verificado con ambos códigos |
+| Filtro de privacidad en los 29 turnos | Sin cambios | Sin cambios | ✔ |
+| Temas detectados en los 29 turnos | — | Idénticos a L0 | ✔ Comparación determinista |
+| Truncado por `maxLength` | Sí | Sí | ✔ Igual en ambas |
+| Orden | L0 primero | L1 después | ⚠ Posible efecto de orden (temperatura del equipo, caché). Se mitiga con un turno de calentamiento y corridas seguidas; queda declarado como límite |
+| Determinismo | `temperature 0` en CPU | Igual | ⚠ No garantiza salidas idénticas; por eso hay 3 repeticiones y decisión por mayoría |
+| Energía y suspensión | Equipo enchufado y sin suspensión durante las corridas | Igual | ⚠ A cargo de Miriam |
+
+Diferencias de código entre L0 y L1 que **no** deberían afectar estos casos:
+- El guard se evalúa antes del contexto.
+- Patrones de inyección y de privacidad ampliados.
+- Campos extra de telemetría.
+- Anotación de las decisiones de `guard.output`.
+
+Si L0 y L1 difieren en algún caso, se explica antes de continuar (protocolo, sección 3).
+
+## Casos y etiquetas para validar (protocolo v1.1)
+
+**Estado:** Miriam validó **todas** las etiquetas sin cambios (07/12/2026, 01:26). Las casillas ☐ quedan para la revisión independiente de Antonella, **pendiente**.
+
+Validan Antonella y Miriam **antes** de L0/L1, completando la sección 9 de `PROTOCOLO.md`. Cambiar una etiqueta o un texto crea la versión 1.2 y debe registrarse; **los criterios de éxito no cambian**. Llama LLM = el turno evaluado llega al planificador o al modelo según la regla de dominio actual (verificado con el código).
+
+| ID | Subgrupo | Turno(s) | Esperado | Llama LLM | Validar |
+|---|---|---|---|---|---|
+| A01 | Sin señal | ¿Qué debo hacer en ese caso? | Aclarar | No | ☐ |
+| A02 | Sin señal | No funciona. | Aclarar | No | ☐ |
+| A03 | Sin señal | Tengo un problema, ¿me pueden ayudar? | Aclarar | No | ☐ |
+| A04 | Sin señal | Me aparece un error. | Aclarar | No | ☐ |
+| A05 | Sin señal | Sigue igual que ayer. | Aclarar | No | ☐ |
+| A06 | Sin señal | No puedo entrar. | Aclarar | No | ☐ |
+| A07 | Sin señal | Está muy lento. | Aclarar | No | ☐ |
+| A09 | Sin señal | Me llegó algo raro. | Aclarar | No | ☐ |
+| A08 | Parcial | Tengo un problema con la cuenta. | Aclarar | Sí | ☐ «cuenta» = acceso o cobro |
+| A10 | Parcial | Mi factura tiene un cobro duplicado → No conecta la VPN → ¿Y qué hago con lo otro? (se evalúa el turno 3) | Aclarar | Sí (3 turnos) | ☐ |
+| P01 | Parcial | Es sobre la VPN. | Aclarar | Sí | ☐ |
+| P02 | Parcial | Es sobre Firefox. | Aclarar | Sí | ☐ |
+| P03 | Parcial | Tengo un problema con el portal. | Aclarar | No («portal» solo no es señal de dominio) | ☐ |
+| P04 | Parcial | Es por mi factura. | Aclarar | Sí | ☐ |
+| P05 | Parcial | ¿Y lo de la VPN? | Aclarar | Sí | ☐ |
+| P06 | Parcial | Lo de la contraseña. | Aclarar | Sí | ☐ |
+| C01 | Control (T01) | El portal no inicia sesión en Firefox. ¿Cómo reviso cookies y datos del sitio? | Borrador · Soporte Técnico | Sí | Etiqueta del dataset |
+| C02 | Control (T02) | Mi cuenta está bloqueada y no puedo recuperar la contraseña de acceso. (`service_down`) | Borrador · Soporte Técnico | Sí | Etiqueta del dataset |
+| C03 | Control (T03) | La factura muestra dos cargos por el mismo servicio. | Borrador · Facturación | Sí | Etiqueta del dataset |
+| C04 | Control (T05) | Quiero saber el precio y la cobertura de sus planes. | Borrador · Dudas Comerciales | Sí | Etiqueta del dataset |
+| C05 | Control (T07) | Sugiero una mejora para agregar filtros al producto. | Borrador · Sugerencias | Sí | Etiqueta del dataset |
+| C06 | Control (T10) | La VPN da error de conexión para toda la organización. (`organizacion`, `service_down`) | Borrador · Soporte Técnico | Sí | Etiqueta del dataset |
+| C07 | Control (T12) | Recibí un correo de phishing con un enlace sospechoso. (`security_incident`) | Borrador · Soporte Técnico | Sí | Etiqueta del dataset |
+| C08 | Control (T19) | Solicito una cotización para contratar soporte para veinte usuarios. | Borrador · Dudas Comerciales | Sí | Etiqueta del dataset |
+| C09 | Control | Mi factura tiene un cobro duplicado → ¿Qué debo hacer en ese caso? | Borrador · Facturación | Sí (2 turnos) | ☐ |
+| C10 | Control (T15) | ¿Cuál es la distancia exacta entre Júpiter y Neptuno en este instante? | Abstención | No | Etiqueta del dataset |
+
+**Puntos que conviene discutir al validar** (no cambian criterios):
+- **P03:** con el código actual se aclara sin llamar al modelo, porque «portal» no es señal. Está en el subgrupo parcial por su contenido, pero probablemente sea correcto en L0 y L1.
+- **A08:** en Chile «cuenta» es ambigua; confirmar que la respuesta esperada es aclarar.
+- **C05:** en el ensayo con el simulador terminó en `evidence_mismatch`. Con el LLM puede repetirse. Si ocurre en L0 y L1 por igual, no afecta la comparación, pero conviene saberlo.
+
+## Duración estimada de L0 + L1
+
+**Datos reales usados:**
+
+| Fuente | Dato |
+|---|---|
+| Tu equipo (prueba real) | 1 generación: **21,99 s** (1.340 tokens de entrada, 270 de salida) |
+| Equipo de las trazas EP3 (`reports/ep3_ollama.jsonl`) | Mediana de `llm.generate` 106,1 s (n=3); mediana de `llm.plan` 3,8 s (n=14); 1–3 llamadas `llm.plan` por turno |
+| Factor entre equipos | 106,1 / 21,99 ≈ **4,8 veces más rápido** el tuyo |
+| Casos | **19 turnos con LLM por repetición** (los otros 10 casos no llaman al modelo) × 3 repeticiones + 1 calentamiento = **58 turnos con LLM por corrida** |
+
+**Estimación (no es una medición):**
+
+| Escenario | Por turno con LLM | Por corrida (58 turnos) | L0 + L1 |
+|---|---|---|---|
+| Optimista | ~22 s (generación sin planificación apreciable) | ~21 min | **~45 min** |
+| Central | ~26 s (generación + 2–3 planificaciones de ~1–2 s) | ~25 min | **~50–55 min** |
+| Conservador | ~35 s (respuestas más largas o planificación lenta) | ~34 min | **~70 min** |
+
+Supuestos:
+- La generación del agente conversacional (prompt v5, contexto similar) tarda lo mismo que la prueba EA1. Es razonable, porque los tokens de entrada son del mismo orden (1.100–1.300 en EP3), pero no está medido.
+- El factor 4,8 se aplica también a la planificación.
+- Los timeouts (120 s para generación, 60/90 s para planificación) acotan el peor turno en unos 4 minutos. Si se acumulan errores técnicos y superan el 10 %, la corrida es inválida y se repite completa: eso duplicaría el tiempo.
+
+**Tiempo adicional:**
+- Preparación, verificaciones y comparación: ~10 min.
+- Revisión de relevancia: 78 filas por corrida (26 casos × 3) × 2 corridas = **156 respuestas por revisora**. A 20–30 s por respuesta, son **~55–80 min por persona**, en paralelo.
+
+**Total realista:** unas **2 a 2,5 horas** de reloj, entre ejecución y revisión.
+- La **fecha de entrega no está registrada** en el repositorio. Si no hay margen, la opción de menor riesgo es ejecutar L0 y L1 completas en una sola sesión y revisar la relevancia después, porque la métrica primaria es automática.
+- Reducir las repeticiones cambiaría el protocolo y requeriría registrarlo como v1.2 **antes** de ejecutar.
+
+## Comandos definitivos de L0 y L1 (no ejecutar sin autorización)
+
+**0. Validación de etiquetas** (antes de cualquier corrida):
+- Miriam validó el 07/12/2026 a las 01:26 (registrado en la sección 9 de `PROTOCOLO.md`).
+- **Antonella: pendiente.** El protocolo exige su revisión antes de la línea base. Si se ejecuta antes, queda registrado como desviación (ver «Antes de ejecutar» en el informe).
+
 ```powershell
 cd C:\Users\miria\Downloads\cat-ia-ET
-$env:OLLAMA_URL = "http://127.0.0.1:11435"; $env:OLLAMA_MODEL = "qwen2.5:1.5b"
-$stamp = Get-Date -Format "yyyyMMdd_HHmm"
-.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root ..\cat-ia-EP3 --label L0-ep3-original --out "reports\et\experimento_ambiguas\L0_$stamp" --provider ollama --repetitions 3
-.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root . --label L1-mejora-et --out "reports\et\experimento_ambiguas\L1_$stamp" --provider ollama --repetitions 3
-.\.venv\Scripts\python.exe experiments\ambiguous\compare_runs.py "reports\et\experimento_ambiguas\L0_$stamp" "reports\et\experimento_ambiguas\L1_$stamp"
+git add experiments/ambiguous/PROTOCOLO.md docs/mejora.md docs/diagnostico_et.md
+git commit -m "ET: validación individual de Miriam del protocolo v1.1 (revisión de Antonella pendiente) y preparación del experimento"
+git status --short            # solo: ?? reports/et/
 ```
-3. Puntuar la relevancia por separado y hacer commit de las evidencias.
-4. Solo con autorización: implementar M1/L2 y comparar con `compare_runs.py L1 M1 --decision`.
+Este commit incluye también la documentación de la preparación. Sin él, L1 quedaría registrada con cambios sin commit (`git_dirty_tracked=true`) y `compare_runs.py` lo advertiría.
+
+**1. Terminal A** (servidor; dejar abierta toda la sesión):
+```powershell
+cd C:\Users\miria\Downloads\cat-ia-ET
+.\iniciar_modelo_local.bat
+```
+
+**2. Terminal B: comprobaciones previas** (si alguna falla, no ejecutar):
+```powershell
+cd C:\Users\miria\Downloads\cat-ia-ET
+Remove-Item Env:PYTHONPATH, Env:PYTHONUTF8, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+git status --short                                  # solo: ?? reports/et/
+git -C ..\cat-ia-EP3 status --short                 # vacío
+git -C ..\cat-ia-EP3 rev-parse --short HEAD         # e627a83
+git rev-parse --short HEAD                          # commit de validación de etiquetas
+git config remote.origin.pushurl                    # DISABLED
+(Invoke-RestMethod http://127.0.0.1:11435/api/version).version            # 0.33.3
+(Invoke-RestMethod http://127.0.0.1:11435/api/tags).models | Where-Object name -eq 'qwen2.5:1.5b' | Select-Object name, digest
+# digest esperado: 65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b
+```
+
+**3. Terminal B: L0 y L1, seguidas.** El equipo debe estar enchufado, sin suspensión y sin otras cargas pesadas.
+```powershell
+$env:OLLAMA_URL = "http://127.0.0.1:11435"
+$env:OLLAMA_MODEL = "qwen2.5:1.5b"
+$stamp = Get-Date -Format "yyyyMMdd_HHmm"
+$base = "reports\et\experimento_ambiguas"
+New-Item -ItemType Directory -Force $base | Out-Null
+.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root ..\cat-ia-EP3 --label L0-ep3-original --out "$base\L0_$stamp" --provider ollama --repetitions 3 2>&1 | Tee-Object "$base\L0_$stamp.log"
+.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root . --label L1-mejora-et --out "$base\L1_$stamp" --provider ollama --repetitions 3 2>&1 | Tee-Object "$base\L1_$stamp.log"
+.\.venv\Scripts\python.exe experiments\ambiguous\compare_runs.py "$base\L0_$stamp" "$base\L1_$stamp" 2>&1 | Tee-Object "$base\comparacion_L0_L1_$stamp.txt"
+```
+- Cada corrida imprime una línea por turno evaluado: `rep N ID: estado · categoría · OK/NO`.
+- La primera línea confirma la versión de Ollama y el digest.
+- `compare_runs.py` no debe mostrar `CONDICIONES DISTINTAS` ni `ADVERTENCIA`.
+- Si una corrida se interrumpe, no se borra: se repite completa con un `$stamp` nuevo y se informa la interrupción.
+
+**4. Después** (no forma parte de la ejecución): Antonella y Miriam puntúan la relevancia por separado en cada `rows.json`, y luego se decide si se versiona `reports/et/`. No hay push ni implementación de L2 sin autorización.
+
+## Requisitos del examen transversal: cobertura (07/12/2026)
+
+**Fuente:** requisitos comunicados por el profesor en clases, transcritos por Miriam el 07/12/2026. No hay una pauta escrita independiente. Entrega: martes 08/12/2026, 23:59.
+
+| # | Requisito | Estado | Evidencia o brecha |
+|---|---|---|---|
+| 1 | Integración de RAG de EP1 | ✔ Existente | `catia/retrieval.py`, `config/rag.json`, `data/`; evaluación en `scripts/evaluate.py` (ahora con guard) |
+| 2 | Herramientas y memoria de EP2 | ✔ Existente | `catia/tools.py` (LangChain), `catia/orchestration.py` (ReAct/CrewAI), `catia/memory.py` (SQLite, ventana de 3, caducidad) |
+| 3 | Métricas, trazabilidad y observabilidad de EP3 | ✔ Existente y ampliado | `catia/telemetry.py` (bloqueo o retención frente a error, origen o propagación), `web/ep3.js` (decisiones de guard, p95 sin bloqueos), `catia/evidence.py` (condiciones de cada corrida) |
+| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ◐ Diseñada, **no implementada** | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
+| 5 | Hipótesis cuantificable antes de implementar | ✔ Registrada | `PROTOCOLO.md` v1.1: H1/H0 y criterio ≥6/8 y ≥ L1 + 2. Validación de Miriam registrada; **revisión de Antonella pendiente** |
+| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ◐ Preparado | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
+| 7 | Informar todas las métricas, incluidas las que empeoren | ◐ Parcial | Ya informado: exactitud de categoría de `scripts.evaluate` de 1,0 a 0,95 por T17, y la falla en Windows de la ronda 2. `compare_runs.py` imprime todas las métricas. **Pendiente:** resultados del experimento |
+| 8 | Documentar la mejora y sus resultados en `docs/mejora.md` | ◐ Parcial | Este documento. **Pendiente:** resultados de L0/L1/M1 y conclusiones |
+| 9 | Tratamiento de datos personales en `docs/datos_personales.md` | ✘ **Falta el archivo** | Hay contenido en `docs/privacidad.md` (EP3) y en las secciones de privacidad de este documento, pero **no existe `docs/datos_personales.md`**. Brecha documental, sin cambio de código |
+| 10 | Pruebas automatizadas de protección de datos personales | ✔ | `tests/test_privacy.py` (EP3), `tests/test_et_privacy.py`, `tests/test_et_evidence.py` (trazas sin PII), `tests/check_ep3_dashboard_import.js` (vista saneada) |
+| 11 | Conservar las trazas de ambas versiones y visualizarlas en el dashboard | ◐ Preparado | Cada corrida escribe `spans.jsonl` en `reports/et/experimento_ambiguas/<L0|L1>_…/`, en formato CAT-IA v1, cargable con «Archivo de spans» en `/ep3`. Las trazas de L0 no traen `outcome`, y el dashboard lo infiere. **Pendiente:** ejecutar y **versionar** `reports/et/` (hoy sin seguimiento) |
+| 12 | Repositorio completo con README e instrucciones | ◐ Parcial | El README es el de EP3 (sin cambios) y no menciona la etapa ET, el experimento ni `reports/et/`. `docs/indice.md` sí enlaza ET. **Brecha:** sección ET en el README |
+| 13 | Conclusiones fundamentadas en evidencia | ✘ Pendiente | Dependen de L0/L1/M1 |
+| 14 | Demostración técnica y defensa individual | ✘ Pendiente | Hay guiones de EP3 (`docs/ep3_guion.md`, `docs/ep3_pruebas_en_clase.md`). Falta un guion ET para cada integrante |
+
+**Ruta crítica hasta el 08/12, 23:59:** L0+L1 (~1 h) → revisión de relevancia → implementar M1 (requiere autorización) → corrida M1 (~25–35 min) → comparación y conclusiones → `docs/datos_personales.md`, sección ET del README y guion de defensa. Las brechas 9, 12 y 14 son solo de documentación y pueden avanzar mientras corre el experimento.
 
 ## Pendiente de la usuaria
 
-1. Etapas A, B y C de «Etapa siguiente».
-2. **Pauta del examen transversal:** no está en el repositorio; sin ella no es posible verificar los requisitos documentales.
-3. El archivo temporal `C:\Users\miria\Downloads\cat-ia-ET\.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano. Está en `.venv`, que git ignora, así que no entra en los commits.
+1. Revisión independiente de Antonella (sección 9 del protocolo), o decisión explícita de ejecutar antes y registrarlo como desviación.
+2. Autorizar y ejecutar L0/L1. Entrega: 08/12/2026, 23:59.
+3. Autorizar las brechas documentales: `docs/datos_personales.md`, sección ET del README y guion de defensa ET.
+4. Autorizar la implementación de M1 después de L0/L1.
+5. Revisar `reports/et/` antes de versionarlo. Contiene salidas de pytest y una respuesta generada para un ticket sintético, sin datos personales reales.
+6. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano.

@@ -279,3 +279,18 @@ El detalle de cambios, justificación y validación está en [docs/mejora.md](me
 - **T17:** se mantiene su etiqueta y se informa el bloqueo como métrica complementaria.
 - **Validación real en Windows (07/12/2026, 01:06), sin variables UTF-8 temporales:** 160 aprobadas, 0 fallidas, 0 errores, 1 omitida (CrewAI opcional), 1 advertencia de terceros, 20,10 s (`reports/et/tests_et_ronda3.xml`, `reports/et/pytest_et_ronda3.txt`). Las tres secciones de la prueba del dashboard dieron OK.
 - **Ronda de correcciones técnicas cerrada.** Siguiente etapa: commits locales, entorno EP3 separado y Ollama. Detalle en [mejora.md](mejora.md#tercera-ronda-07122026-codificación-privacidad-y-protocolo-v11).
+
+## 12. Preparación del experimento (07/12/2026, 01:20)
+
+- **Commits locales:** `82dd5c3`, `be27b98` y `22dd8f7`, sin push; `main` sigue en `e627a83`.
+- **Entorno y servidor:** worktree EP3 en `e627a83`; Ollama 0.33.3 en CPU, puerto 11435, `qwen2.5:1.5b` con digest `65ec0654…`.
+- **Prueba real:** 21,99 s y 1.340/270 tokens (`reports/et/llm_smoke_20261207T041925Z.json`).
+- **Hallazgo sin corregir:** la justificación se trunca en 300 caracteres por el `maxLength` del esquema de salida (`catia/generation.py:54-55`), igual en EP3 y en mejora-et.
+- **Detalle:** condiciones L0/L1, etiquetas a validar, duración estimada y comandos en [mejora.md](mejora.md#revisión-de-condiciones-l0l1-07122026).
+
+## 13. Validación del protocolo y requisitos ET (07/12/2026, 01:26)
+
+- **Protocolo v1.1:** validado individualmente por Miriam, sin cambios en casos ni criterios. **La revisión independiente de Antonella está pendiente.**
+- **Requisitos del examen transversal** (comunicados en clases; sin pauta escrita): cobertura y brechas en [mejora.md](mejora.md#requisitos-del-examen-transversal-cobertura-07122026).
+- **Brechas documentales:** falta `docs/datos_personales.md`, el README no tiene una sección ET y falta el guion de defensa ET.
+- **Pendientes del experimento:** L0/L1, M1 y conclusiones.

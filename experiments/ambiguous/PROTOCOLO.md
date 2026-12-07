@@ -2,7 +2,11 @@
 
 **Registrado:** 07/12/2026, **antes** de ejecutar cualquier línea base con Ollama y antes de implementar la mejora (L2/M1). Archivos: [`cases.json`](cases.json) v1.1 (casos y resultado esperado), [`run_experiment.py`](run_experiment.py) (ejecutor) y [`compare_runs.py`](compare_runs.py) (comparación y criterios). Sus hash SHA-256 quedan en cada `environment.json`; si cambian, la línea base debe repetirse.
 
-**Estado de las etiquetas:** los casos A y P son una propuesta. Antonella y Miriam deben validarlos y registrar la validación (sección 9) antes de la línea base.
+**Estado de las etiquetas (07/12/2026, 01:26):**
+- **Validadas por Miriam Hammami** (validación individual): v1.1 sin cambios.
+- **Revisión independiente de Antonella Cuvertino: PENDIENTE.** No se le atribuye ninguna aprobación.
+
+El protocolo exige ambas validaciones antes de la línea base (sección 9). Si L0/L1 se ejecutan antes de la revisión de Antonella, debe quedar registrado como desviación. Si su revisión cambia alguna etiqueta o caso, se crea la v1.2 y se repiten L0 y L1.
 
 ## 1. Pregunta e hipótesis
 
@@ -89,5 +93,5 @@ Ver [docs/mejora.md](../../docs/mejora.md), sección «Comandos definitivos: Oll
 |---|---|---|
 | 07/12/2026 | Claude (propuesta) | v1.0: 10 ambiguos y 10 controles; criterio ≥8/10 y ≥ L1 + 1 |
 | 07/12/2026 | Miriam (autorización) y Claude | v1.1, antes de cualquier línea base: se añaden P01–P06 y subgrupos; métrica primaria = información parcial; criterio ≥6/8 y ≥ L1 + 2; casos breves ajustados al mínimo de 12 caracteres de `Ticket` |
-| | Antonella Cuvertino | Validación de etiquetas A/P: |
-| | Miriam Hammami | Validación de etiquetas A/P: |
+| 07/12/2026 01:26 | Miriam Hammami | **Validación individual de v1.1, sin cambios.** Revisó la tabla completa de los 26 casos y los 9 puntos de revisión especial. Decisiones: A08, A10 y P01–P06 se mantienen como «aclarar»; C05 y C09 como controles que deben generar borrador; C10 como abstención. No se eliminan casos ni se modifican los criterios de éxito (sección 7) |
+| Pendiente | Antonella Cuvertino | **Revisión independiente pendiente; no realizada a la fecha.** Debe registrar aquí su decisión (de acuerdo, o cambios propuestos) con fecha |
