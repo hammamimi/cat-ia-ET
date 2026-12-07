@@ -7,16 +7,23 @@ from langchain_core.tools import tool
 
 from .agent import priority_for, validate_evidence
 from .guardrails import EvidenceMismatch, topics, intent_topics, has_injection, validate_alignment, validate_business_claims
-from .telemetry import current, traced
+from .telemetry import annotate, current, traced
 from .privacy import sanitize
 
 
 @traced('guard.output')
 def validate_draft(decision, query, hits):
     """Distingue el fallo de validación de la llamada al modelo en el árbol de spans."""
-    validate_evidence(decision, hits)
-    validate_alignment(decision, query)
-    validate_business_claims(decision)
+    # ET: cada control deja constancia de su decisión en el span (sin texto del borrador).
+    for rule, check in [('citas_en_contexto', lambda: validate_evidence(decision, hits)),
+                        ('coherencia_tematica', lambda: validate_alignment(decision, query)),
+                        ('afirmaciones_financieras', lambda: validate_business_claims(decision))]:
+        try:
+            check()
+        except Exception:
+            annotate(guard_decision='retained', guard_rule=rule)
+            raise
+    annotate(guard_decision='accepted', guard_rule=None)
 
 
 @dataclass

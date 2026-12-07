@@ -13,6 +13,7 @@ from sklearn.metrics import accuracy_score, f1_score, confusion_matrix
 
 from catia.agent import Agent
 from catia.config import ROOT, read_config
+from catia.evidence import et_path
 from catia.generation import DemoGenerator, OllamaGenerator
 from catia.retrieval import Retriever
 from catia.schemas import Ticket
@@ -79,6 +80,10 @@ def evaluate(provider="demo", split="test", top_k=4, prompt="v3", baseline=False
                   "faithfulness_human": None, "answer_relevancy_human": None,
               }, "confusion_matrix": {"labels": labels, "values": confusion_matrix(expected, predicted, labels=labels).tolist()},
               "limitations": "Dataset sintético pequeño, etiquetas iniciales del implementador sin validación independiente. El simulador no mide un LLM. Citas válidas no prueban fidelidad semántica.",
+              # ET: el flujo EA1 aplica guard.input. Un bloqueo cuenta como fallo de categoría
+              # frente a la etiqueta histórica del dataset; se informa aparte para interpretarlo.
+              "security": {"blocked_ids": [r["id"] for r in rows if r["result"]["status"] == "security_blocked"],
+                           "note": "security_blocked: entrada detenida antes de recuperar y generar. La etiqueta del dataset no se modificó."},
               "rows": rows}
     return report
 
@@ -94,8 +99,8 @@ if __name__ == "__main__":
     args = parser.parse_args()
     report = evaluate(args.provider, args.split, args.top_k, args.prompt, args.baseline)
     suffix = "baseline" if args.baseline else args.split
-    path = ROOT / f"reports/evaluation_{args.provider}_{suffix}_{args.prompt}_k{args.top_k}.json"
-    path.parent.mkdir(exist_ok=True)
+    # ET: nunca sobrescribe reports/evaluation_*.json históricos; escribe en reports/et/.
+    path = et_path(f"evaluation_{args.provider}_{suffix}_{args.prompt}_k{args.top_k}.json")
     path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
     print(path)
     print(json.dumps(report.get("metrics", {}), ensure_ascii=False, indent=2))

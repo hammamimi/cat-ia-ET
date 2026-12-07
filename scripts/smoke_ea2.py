@@ -5,6 +5,7 @@ from datetime import datetime, timezone
 
 from catia.agent import ConversationAgent
 from catia.config import ROOT, read_config
+from catia.evidence import et_path
 from catia.generation import DemoGenerator, OllamaGenerator
 from catia.memory import MemoryStore
 from catia.retrieval import Retriever
@@ -19,6 +20,7 @@ def main():
     parser.add_argument("--followup", action="store_true")
     args = parser.parse_args()
     generator = OllamaGenerator() if args.provider == "ollama" else DemoGenerator()
+    (ROOT / "runtime").mkdir(exist_ok=True)
     memory = MemoryStore(ROOT / "runtime/smoke_ea2.sqlite3")
     agent = ConversationAgent(Retriever(read_config()), generator, memory, mode=args.mode)
     sid = memory.create()
@@ -33,7 +35,8 @@ def main():
         report = {"created_at": datetime.now(timezone.utc).isoformat(), "provider": args.provider,
                   "mode": args.mode, "passed": all(r["status"] == "draft" and not r["fallback_used"] for r in rows),
                   "scope": "Integración sintética, no evaluación independiente de fidelidad o generalización.", "rows": rows}
-        path = ROOT / f"reports/ea2_{args.provider}_{args.mode}.json"
+        # ET: no sobrescribe reports/ea2_*.json históricos.
+        path = et_path(f"ea2_{args.provider}_{args.mode}.json")
         path.write_text(json.dumps(report, ensure_ascii=False, indent=2), encoding="utf-8")
         print(path)
         print(json.dumps({"passed": report["passed"], "states": [r["status"] for r in rows],

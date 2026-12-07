@@ -2,6 +2,7 @@
 import json
 from datetime import datetime, timezone
 from catia.config import ROOT, read_config
+from catia.evidence import et_path
 from catia.agent import ConversationAgent
 from catia.generation import OllamaGenerator
 from catia.memory import MemoryStore
@@ -29,7 +30,9 @@ def main():
     report = {'created_at': datetime.now(timezone.utc).isoformat(), 'model': generator.model,
               'embedding_model': embeddings.model, 'retrieval_comparison': comparisons, 'rows': [],
               'scope': 'Regresión conocida P1–P3; no evaluación independiente ni comparación de tamaños de modelo.'}
-    path = ROOT/'reports/feedback_real.json'
+    # ET: reports/feedback_real.json es evidencia histórica; la corrida nueva va a reports/et/.
+    path = et_path('feedback_real.json')
+    (ROOT/'runtime').mkdir(exist_ok=True)
     memory = MemoryStore(ROOT/'runtime/feedback.sqlite3')
     agent = ConversationAgent(hybrid, generator, memory)
     sid = memory.create()

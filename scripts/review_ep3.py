@@ -1,6 +1,7 @@
 """Revisión asistida de salidas guardadas: etiquetas ancladas a trace_id, no juez universal."""
 import json
 from catia.config import ROOT
+from catia.evidence import et_path, run_stamp
 
 
 def main():
@@ -27,7 +28,10 @@ def main():
         row['quality_method']='Revisión asistida por Codex, 01/12/2026; pendiente validación independiente de las estudiantes'
         if review: row['review_evidence']=review
         index[trace]=row
-    path.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
+    # ET: lee la evidencia EP3 y publica la versión anotada en reports/et/, sin reemplazarla.
+    stamp=run_stamp()
+    out=et_path('ep3_ollama_evaluation.json',stamp)
+    out.write_text(json.dumps(data,ensure_ascii=False,indent=2),encoding='utf-8')
     spans=[json.loads(line) for line in (ROOT/'reports/ep3_ollama.jsonl').read_text('utf-8').splitlines()]
     for span in spans:
         if span['parent_span_id'] is None and span['trace_id'] in index:
@@ -36,7 +40,9 @@ def main():
                 category=row['result']['decision']['category'],expected_category=row['expected_category'],
                 evaluation_case=row['scenario'],repetition=row['repetition'])
             if 'review_evidence' in row: span['review_evidence']=row['review_evidence']
-    (ROOT/'reports/ep3_traces.jsonl').write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in spans),encoding='utf-8')
+    traces=et_path('ep3_traces.jsonl',stamp)
+    traces.write_text(''.join(json.dumps(r,ensure_ascii=False)+'\n' for r in spans),encoding='utf-8')
+    print('Evidencia:',out,'y',traces)
     print('Revisadas',len(labels),'salidas; las abstenciones conservan calidad null.')
 
 

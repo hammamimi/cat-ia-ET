@@ -49,7 +49,19 @@ def traced(name):
                     row.update({k:v for k,v in result.items() if k in {'count','status','category'}})
                 return result
             except Exception as exc:
-                row.update(ok=False,error_type=type(exc).__name__,error_message=(str(exc) or repr(exc))[:1500])
+                # ET: el primer span que ve la excepción es su origen; los padres que la
+                # reciben después la registran como propagada y apuntan a ese origen.
+                origin = getattr(exc, '_catia_origin_span', None)
+                if origin is None:
+                    try:
+                        exc._catia_origin_span = row['span_id']
+                    except Exception:
+                        pass  # Excepciones sin atributos: se registran como originales.
+                row.update(ok=False,error_type=type(exc).__name__,error_message=(str(exc) or repr(exc))[:1500],
+                           # ET: blocked/retained son decisiones de control esperadas; error es falla técnica.
+                           outcome=getattr(exc,'trace_outcome','error'),
+                           error_origin='propagated' if origin else 'original',
+                           origin_span_id=origin or row['span_id'])
                 raise
             finally:
                 row['latency_ms'] = round((time.perf_counter()-start)*1000,3)

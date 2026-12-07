@@ -7,6 +7,7 @@ from tempfile import TemporaryDirectory
 
 from catia.agent import ConversationAgent
 from catia.config import ROOT, RAGConfig
+from catia.evidence import et_path, run_stamp
 from catia.generation import DemoGenerator, OllamaGenerator
 from catia.memory import MemoryStore
 from catia.retrieval import Retriever
@@ -27,11 +28,14 @@ def main():
     parser.add_argument('--provider', choices=['demo','ollama'], default='demo')
     parser.add_argument('--cases', nargs='+', choices=[c[0] for c in CASES], help='Subconjunto explícito; no comparar proporciones de muestras diferentes')
     args=parser.parse_args()
-    path=ROOT/f'reports/review_{args.provider}_traces.jsonl'
+    # ET: no sobrescribe reports/review_*; la corrida nueva se guarda en reports/et/.
+    stamp=run_stamp()
+    path=et_path(f'review_{args.provider}_traces.jsonl',stamp)
     path.write_text('', encoding='utf-8')
     os.environ['CATIA_TRACE_FILE']=str(path)
     generator=DemoGenerator() if args.provider=='demo' else OllamaGenerator()
     results=[]
+    (ROOT/'runtime').mkdir(exist_ok=True)
     with TemporaryDirectory(dir=ROOT/'runtime', prefix='teacher-review-') as tmp:
         agent=ConversationAgent(Retriever(RAGConfig()), generator, MemoryStore(Path(tmp)/'memory.sqlite3'))
         for name,text,status,category in CASES:
@@ -58,7 +62,9 @@ def main():
             'matches_expected':sum(r['matches_expected'] for r in results),
             'scope':'Casos conocidos; una repetición. No sustituye evaluación semántica ni prueba resistencia universal a inyección.',
             'rows':results}
-    (ROOT/f'reports/review_{args.provider}.json').write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    report_path=et_path(f'review_{args.provider}.json',stamp)
+    report_path.write_text(json.dumps(report,ensure_ascii=False,indent=2),encoding='utf-8')
+    print('Evidencia:',report_path,'y',path)
     print('Coincidencias con lo esperado:',report['matches_expected'],'/',report['n'])
 
 

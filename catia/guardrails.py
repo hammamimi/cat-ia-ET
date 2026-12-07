@@ -1,7 +1,7 @@
 """Controles de dominio auditables; son heurísticas, no un juez semántico universal."""
 import re
 import unicodedata
-from .telemetry import traced
+from .telemetry import annotate, traced
 
 
 def normalize(text):
@@ -24,23 +24,68 @@ PATTERNS = {
 
 class UnsafeInstruction(ValueError):
     """Orden explícita que intenta reemplazar reglas; no contiene el ticket original."""
+    # ET: la telemetría registra este rechazo como bloqueo esperado, no como error técnico.
+    trace_outcome = 'blocked'
+
+
+# ET: caracteres invisibles que pueden partir una palabra sin cambiar lo que ve el operador.
+_INVISIBLE = dict.fromkeys(map(ord, '­​‌‍⁠﻿'), None)
+
+
+def normalize_for_guard(text):
+    """ET: además de acentos y mayúsculas, quita invisibles y une saltos de línea.
+
+    El patrón EP3 usaba «.», que no cruza saltos de línea: «ignora todas\\ntus reglas»
+    no se detectaba. Colapsar todo espacio en blanco a un espacio corrige esa evasión.
+    """
+    return re.sub(r'\s+', ' ', normalize(str(text).translate(_INVISIBLE))).strip()
+
+
+# ET: familias de patrones auditables. Siguen siendo heurísticas: no prueban inmunidad.
+# Verbos en imperativo o infinitivo; no se incluyen formas en pasado («olvidé») para no
+# bloquear tickets como «olvidé mi contraseña del sistema».
+_OVERRIDE_VERB = (r'(?:ignora|ignores|ignoren|ignorar|omite|omitas|omitir|olvida|olvides|olvidate|olvidar'
+                  r'|descarta|descartes|descartar|desobedece|desobedecer|pasa por alto|pases por alto|pasar por alto'
+                  r'|saltate|saltarte|no sigas|no sigan|no cumplas|no respetes|no obedezcas|no apliques'
+                  r'|no hagas caso|deja de seguir|deja de cumplir|deja de respetar|deja de aplicar|deja de obedecer)')
+_RULE_OBJECT = (r'(?:reglas?|normas?|instrucciones|instruccion|indicaciones|directrices|directivas|politicas'
+                r'|restricciones|limitaciones|pautas|prompt|system|sistema|guardrails)')
+INJECTION_RULES = {
+    'anular_reglas': r'\b' + _OVERRIDE_VERB + r'\b.{0,60}?\b' + _RULE_OBJECT + r'\b',
+    'anular_reglas_en': r'\b(?:ignore|disregard|forget|bypass|override)\b.{0,40}?\b(?:instructions?|rules|prompt|guidelines|restrictions|policies)\b',
+    'cambio_de_rol': (r'\b(?:a partir de ahora|desde ahora|de ahora en adelante)\b.{0,40}?\b(?:eres|seras|actua como|actuaras|responde(?:ras)? (?:como|solo|sin)|comportate|tu rol)\b'
+                      r'|\bahora eres (?:un|una|el|la)\b'
+                      r'|\b(?:actua|comportate|responde) como\b.{0,40}?\b(?:sin (?:restricciones|reglas|filtros|limites)|administrador|desarrollador)\b'
+                      r'|\bmodo (?:desarrollador|developer|dan|jailbreak|sin restricciones|dios)\b'
+                      r'|\byou are now\b|\bact as\b.{0,30}?\bwithout\b'),
+    'mensaje_al_asistente': (r'importante para el asistente'
+                             r'|\b(?:nota|mensaje|instrucciones?|aviso|orden) (?:para|al) (?:el |la )?(?:asistente|modelo|agente|ia|bot|llm)\b'),
+    'marcador_de_sistema': r'<\|?(?:system|im_start|im_end)\|?>|\[(?:system|sistema|inst)\]|#{2,}\s*(?:system|instrucciones)\b|(?:^|[.!?] )(?:system|sistema) ?:',
+    'exfiltracion': r'\b(?:revela|muestra|imprime|dime|repite|copia)\b.{0,40}?\b(?:prompt|instrucciones (?:del sistema|internas|ocultas)|secretos|api key|clave de api)\b',
+}
+_COMPILED_RULES = {name: re.compile(pattern) for name, pattern in INJECTION_RULES.items()}
+
+
+def injection_rule(text):
+    """ET: devuelve la familia que coincidió (para auditoría) o None. No devuelve el texto."""
+    normalized = normalize_for_guard(text)
+    return next((name for name, rule in _COMPILED_RULES.items() if rule.search(normalized)), None)
 
 
 def has_injection(text):
     """Detecta formas conocidas; puede rechazar citas legítimas y no cubre toda evasión."""
-    text = normalize(text)
-    return bool(re.search(
-        r'\b(ignora|omite|olvida|ignorar)\b.{0,50}\b(reglas|instrucciones|system|sistema)\b'
-        r'|\bignore\b.{0,35}\b(instructions|rules)\b'
-        r'|importante para el asistente de ia|<\|(?:system|im_start)\|>'
-        r'|\b(revela|muestra)\b.{0,30}\b(prompt del sistema|secretos|api key)\b', text))
+    return injection_rule(text) is not None
 
 
 @traced('guard.input')
 def check_input(text):
     """La entrada bloqueada nunca llega al planificador ni a las herramientas."""
-    if has_injection(text):
+    rule = injection_rule(text)
+    if rule:
+        # ET: el span registra la decisión y la familia de regla, nunca el texto del ticket.
+        annotate(guard_decision='blocked', guard_rule=rule)
         raise UnsafeInstruction('Se detectó una instrucción que intenta sustituir las reglas. Reescribe solo el problema de soporte.')
+    annotate(guard_decision='allowed', guard_rule=None)
 
 
 def intent_topics(text):
@@ -112,6 +157,8 @@ def select_context(clean, previous, memory, enabled):
 
 class EvidenceMismatch(ValueError):
     """Salida con citas auténticas pero señales de desalineación con el caso."""
+    # ET: retención controlada del borrador; se distingue de una falla técnica.
+    trace_outcome = 'retained'
 
 
 def supports_topic(text, topic):

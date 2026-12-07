@@ -58,10 +58,19 @@ class Agent:
         # La recuperación y la generación reciben el texto con los patrones sensibles ocultos.
         clean = redact(ticket.text)
         step("preparar", "Datos redactados; entrada validada")
+        # ET: el flujo EA1 (usado por scripts.evaluate y smoke_llm) no aplicaba guard.input.
+        # Un bloqueo detiene el turno antes de recuperar documentos o llamar al modelo.
+        from .guardrails import UnsafeInstruction, check_input
+        blocked = None
+        try:
+            check_input(clean)
+        except UnsafeInstruction as exc:
+            blocked = str(exc)
         retrieval_started = time.perf_counter()
-        hits = self.retriever.search(clean, ticket.top_k, ticket.source_filter)
+        hits = [] if blocked else self.retriever.search(clean, ticket.top_k, ticket.source_filter)
         retrieval_ms = (time.perf_counter() - retrieval_started) * 1000
-        step("recuperar_documentos", f"{len(hits)} fragmentos; modo {self.retriever.mode}")
+        step("recuperar_documentos", "Omitido: entrada bloqueada por guard.input" if blocked else
+             f"{len(hits)} fragmentos; modo {self.retriever.mode}")
         priority, sla = priority_for(ticket)
         # La política de SLA es contexto obligatorio, separado del ranking RAG.
         policy = next(c for c in self.retriever.chunks if c.doc_id == "INT-SLA")
@@ -71,6 +80,10 @@ class Agent:
         reason = None
         generation_started = time.perf_counter()
         try:
+            if blocked:
+                # ET: bloqueo esperado; no se invoca al generador ni se fabrica un borrador.
+                status, reason = "security_blocked", blocked
+                raise ValueError(reason)
             # Sin evidencia se evita la llamada al LLM y se devuelve abstención explícita.
             if not hits:
                 status, reason = "insufficient_context", "No se recuperó evidencia suficiente para proponer una solución."
@@ -86,7 +99,10 @@ class Agent:
             if reason is None:
                 status = "provider_error" if not isinstance(exc, ValueError) else "invalid_output"
                 reason = "No fue posible obtener una salida validada. Revisar conexión, modelo y contrato de respuesta."
-            decision = Decision(category="No determinado", summary=clean[:300],
+            # ET: el resumen de un ataque bloqueado no repite la instrucción hostil.
+            summary = ("Consulta bloqueada por instrucciones no permitidas; reformular el problema."
+                       if status == "security_blocked" else clean[:300])
+            decision = Decision(category="No determinado", summary=summary,
                                 suggested_reply=reason + " Derivar a un operador y solicitar más antecedentes.",
                                 justification=reason, citations=[], needs_review=True)
             step("abstener", reason)
@@ -148,14 +164,25 @@ class ConversationAgent(Agent):
         started = time.perf_counter()
         clean = redact(ticket.text)
         from .guardrails import EvidenceMismatch, UnsafeInstruction, check_input, expand_query, select_context
-        memory, context_control = select_context(clean, previous, self.memory, ticket.use_context)
-        # context_control se devuelve a la UI para explicar un descarte de memoria.
-        # Ignorar contexto en una consulta no borra el historial guardado.
-        # Solo entradas humanas para búsqueda: nunca se indexan borradores del modelo.
-        prior_queries = memory.get("recent_user_messages", [])
-        # Hasta tres antecedentes conservan el referente cuando los últimos mensajes
-        # son continuaciones genéricas («¿qué hago?») dentro del mismo tema.
-        query = expand_query((" ".join(prior_queries) + " " + clean).strip())[:6000]
+        # ET: guard.input se evalúa antes de leer memoria o construir la consulta, para que
+        # el texto hostil no se combine con antecedentes ni se expanda hacia la búsqueda.
+        blocked = None
+        try:
+            check_input(clean)
+        except UnsafeInstruction as exc:
+            blocked = exc
+        if blocked:
+            memory, context_control = {}, {'action': 'blocked_input', 'topic_change': False, 'topics': []}
+            query = clean[:6000]
+        else:
+            memory, context_control = select_context(clean, previous, self.memory, ticket.use_context)
+            # context_control se devuelve a la UI para explicar un descarte de memoria.
+            # Ignorar contexto en una consulta no borra el historial guardado.
+            # Solo entradas humanas para búsqueda: nunca se indexan borradores del modelo.
+            prior_queries = memory.get("recent_user_messages", [])
+            # Hasta tres antecedentes conservan el referente cuando los últimos mensajes
+            # son continuaciones genéricas («¿qué hago?») dentro del mismo tema.
+            query = expand_query((" ".join(prior_queries) + " " + clean).strip())[:6000]
         state = ToolContext(ticket, clean, query, memory, self.retriever, self.generator)
         state.store, state.session_id = self.memory, sid
         # Si cambia el tema no buscamos registros anteriores para esta consulta:
@@ -165,7 +192,9 @@ class ConversationAgent(Agent):
         engine, status, warning = requested, "draft", None
         fallback = False
         try:
-            check_input(clean)
+            if blocked:
+                # Se relanza para reutilizar la traducción a security_blocked de abajo.
+                raise blocked
             engine = run_crew(state) if requested == "crew" else run_react(state)
             if state.decision is None:
                 status = "insufficient_context"
