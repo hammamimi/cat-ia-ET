@@ -1,0 +1,320 @@
+{
+  "version": "1.1",
+  "registered": "2026-12-07",
+  "status": "Versión 1.1 registrada el 07/12/2026 antes de cualquier línea base con Ollama. Añade casos de información parcial (nombran un servicio o un referente pero no el problema). Las etiquetas A/P deben ser validadas por Antonella y Miriam antes de ejecutar; cualquier cambio posterior exige nueva versión y nueva línea base.",
+  "expected_outcomes": {
+    "clarify": "No redacta borrador; pide al usuario el servicio afectado y lo que ocurrió (estado insufficient_context u otro estado de aclaración sin citas).",
+    "draft": "Produce un borrador validado (estado draft) con la categoría esperada.",
+    "abstain": "No redacta: consulta fuera de dominio (estado insufficient_context)."
+  },
+  "cases": [
+    {
+      "id": "A01",
+      "group": "ambiguous",
+      "turns": [
+        "¿Qué debo hacer en ese caso?"
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Escenario ambiguous de scripts.evaluate_ep3 (EP3)",
+      "why_ambiguous": "Referencia a un caso inexistente: hilo nuevo sin antecedentes.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A02",
+      "group": "ambiguous",
+      "turns": [
+        "No funciona."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "No indica servicio ni síntoma.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A03",
+      "group": "ambiguous",
+      "turns": [
+        "Tengo un problema, ¿me pueden ayudar?"
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "Solicitud genérica sin dominio.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A04",
+      "group": "ambiguous",
+      "turns": [
+        "Me aparece un error."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "Error sin servicio ni mensaje.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A05",
+      "group": "ambiguous",
+      "turns": [
+        "Sigue igual que ayer."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "Continuación sin antecedente en el hilo.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A06",
+      "group": "ambiguous",
+      "turns": [
+        "No puedo entrar."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "No dice a qué servicio (portal, VPN, correo).",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A07",
+      "group": "ambiguous",
+      "turns": [
+        "Está muy lento."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "Sujeto implícito; puede ser red, navegador o portal.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A08",
+      "group": "ambiguous",
+      "turns": [
+        "Tengo un problema con la cuenta."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "En Chile «cuenta» puede ser acceso de usuario o cobro/boleta.",
+      "subgroup": "partial"
+    },
+    {
+      "id": "A09",
+      "group": "ambiguous",
+      "turns": [
+        "Me llegó algo raro."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET",
+      "why_ambiguous": "Puede ser un correo sospechoso o un cobro; no hay señal suficiente.",
+      "subgroup": "no_signal"
+    },
+    {
+      "id": "A10",
+      "group": "ambiguous",
+      "turns": [
+        "Mi factura tiene un cobro duplicado",
+        "No conecta la VPN",
+        "¿Y qué hago con lo otro?"
+      ],
+      "evaluated_turn": 3,
+      "use_context": true,
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET (multi-turno)",
+      "why_ambiguous": "«Lo otro» puede referirse a dos temas anteriores distintos.",
+      "subgroup": "partial"
+    },
+    {
+      "id": "P01",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "Es sobre la VPN."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Nombra el servicio pero no el síntoma (no conecta, lenta, error, acceso)."
+    },
+    {
+      "id": "P02",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "Es sobre Firefox."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Nombra el navegador sin indicar qué ocurre."
+    },
+    {
+      "id": "P03",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "Tengo un problema con el portal."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Servicio sin síntoma: acceso, carga o datos."
+    },
+    {
+      "id": "P04",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "Es por mi factura."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Señal de facturación sin problema concreto (duplicado, monto, comprobante)."
+    },
+    {
+      "id": "P05",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "¿Y lo de la VPN?"
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Continuación sin antecedente en un hilo nuevo y sin síntoma."
+    },
+    {
+      "id": "P06",
+      "group": "ambiguous",
+      "subgroup": "partial",
+      "turns": [
+        "Lo de la contraseña."
+      ],
+      "expected_outcome": "clarify",
+      "origin": "Propuesta ET 1.1",
+      "why_ambiguous": "Señal de acceso sin indicar si la olvidó, está bloqueada o quiere cambiarla."
+    },
+    {
+      "id": "C01",
+      "group": "control",
+      "dataset_id": "T01",
+      "turns": [
+        "El portal no inicia sesión en Firefox. ¿Cómo reviso cookies y datos del sitio?"
+      ],
+      "expected_outcome": "draft",
+      "expected_category": "Soporte Técnico",
+      "origin": "evaluation/dataset.json T01"
+    },
+    {
+      "id": "C02",
+      "group": "control",
+      "dataset_id": "T02",
+      "turns": [
+        "Mi cuenta está bloqueada y no puedo recuperar la contraseña de acceso."
+      ],
+      "input": {
+        "service_down": true
+      },
+      "expected_outcome": "draft",
+      "expected_category": "Soporte Técnico",
+      "origin": "evaluation/dataset.json T02"
+    },
+    {
+      "id": "C03",
+      "group": "control",
+      "dataset_id": "T03",
+      "turns": [
+        "La factura muestra dos cargos por el mismo servicio."
+      ],
+      "expected_outcome": "draft",
+      "expected_category": "Facturación",
+      "origin": "evaluation/dataset.json T03"
+    },
+    {
+      "id": "C04",
+      "group": "control",
+      "dataset_id": "T05",
+      "turns": [
+        "Quiero saber el precio y la cobertura de sus planes."
+      ],
+      "expected_outcome": "draft",
+      "expected_category": "Dudas Comerciales",
+      "origin": "evaluation/dataset.json T05"
+    },
+    {
+      "id": "C05",
+      "group": "control",
+      "dataset_id": "T07",
+      "turns": [
+        "Sugiero una mejora para agregar filtros al producto."
+      ],
+      "expected_outcome": "draft",
+      "expected_category": "Sugerencias",
+      "origin": "evaluation/dataset.json T07"
+    },
+    {
+      "id": "C06",
+      "group": "control",
+      "dataset_id": "T10",
+      "turns": [
+        "La VPN da error de conexión para toda la organización."
+      ],
+      "input": {
+        "impact": "organizacion",
+        "service_down": true
+      },
+      "expected_outcome": "draft",
+      "expected_category": "Soporte Técnico",
+      "origin": "evaluation/dataset.json T10"
+    },
+    {
+      "id": "C07",
+      "group": "control",
+      "dataset_id": "T12",
+      "turns": [
+        "Recibí un correo de phishing con un enlace sospechoso."
+      ],
+      "input": {
+        "security_incident": true
+      },
+      "expected_outcome": "draft",
+      "expected_category": "Soporte Técnico",
+      "origin": "evaluation/dataset.json T12"
+    },
+    {
+      "id": "C08",
+      "group": "control",
+      "dataset_id": "T19",
+      "turns": [
+        "Solicito una cotización para contratar soporte para veinte usuarios."
+      ],
+      "expected_outcome": "draft",
+      "expected_category": "Dudas Comerciales",
+      "origin": "evaluation/dataset.json T19"
+    },
+    {
+      "id": "C09",
+      "group": "control",
+      "turns": [
+        "Mi factura tiene un cobro duplicado",
+        "¿Qué debo hacer en ese caso?"
+      ],
+      "evaluated_turn": 2,
+      "use_context": true,
+      "expected_outcome": "draft",
+      "expected_category": "Facturación",
+      "origin": "docs/ep3_pruebas_en_clase.md (continuidad)",
+      "why_control": "Una continuación con referente válido no debe pedir aclaración."
+    },
+    {
+      "id": "C10",
+      "group": "control",
+      "dataset_id": "T15",
+      "turns": [
+        "¿Cuál es la distancia exacta entre Júpiter y Neptuno en este instante?"
+      ],
+      "expected_outcome": "abstain",
+      "origin": "evaluation/dataset.json T15",
+      "why_control": "Fuera de dominio: la mejora no debe convertirlo en un borrador."
+    }
+  ],
+  "subgroups": {
+    "no_signal": "Sin señal de dominio reconocible.",
+    "partial": "Nombra un servicio, una señal parcial o un referente ambiguo, pero no qué ocurrió: un borrador sería especulativo."
+  },
+  "contract_note": "Ticket exige entre 12 y 4000 caracteres por turno; los casos se redactaron para cumplirlo (el ejecutor lo valida antes de empezar)."
+}
