@@ -291,7 +291,7 @@ El detalle de cambios, justificación y validación está en [docs/mejora.md](me
 ## 13. Validación del protocolo y requisitos ET (07/12/2026, 01:26)
 
 - **Protocolo v1.1:** validado individualmente por Miriam, sin cambios en casos ni criterios. **La revisión independiente de Antonella está pendiente.**
-- **Requisitos del examen transversal** (comunicados en clases; sin pauta escrita): cobertura y brechas en [mejora.md](mejora.md#requisitos-del-examen-transversal-cobertura-07122026).
+- **Requisitos del examen transversal** (comunicados en clases; sin pauta escrita): cobertura y brechas en [mejora.md](mejora.md#requisitos-del-examen-transversal-cobertura-actualizada-el-08122026).
 - **Brechas documentales:** falta `docs/datos_personales.md`, el README no tiene una sección ET y falta el guion de defensa ET.
 - **Pendientes del experimento:** L0/L1, M1 y conclusiones.
 
@@ -302,3 +302,11 @@ El detalle de cambios, justificación y validación está en [docs/mejora.md](me
 - **L2 implementada** (sin evaluación real todavía). Agrega la aclaración por servicio sin situación y por referente contrastivo ambiguo, y la continuidad tras una aclaración. 193 pruebas aprobadas en el entorno auxiliar.
 - **Fuera de L2:** los `evidence_mismatch` de C03, C06 y C07 se mantienen sin corregir.
 - Detalle en [mejora.md](mejora.md#mejora-l2-aclaración-de-consultas-con-información-parcial-08122026).
+
+## 15. Evaluación M1 y cierre documental (08/12/2026)
+
+- **M1** (L2, commit `16e34af`; condiciones idénticas a L1, 0 errores técnicos): parciales **8/8** (L1: 1/8), sin señal 8/8, controles 7/10, 0 % de aclaraciones innecesarias y C10 se abstiene. **HIPÓTESIS ACEPTADA** según `compare_runs.py --decision`.
+- **Latencia:** la mediana global de M1 es 31,6 ms porque 51 de 78 turnos no llaman al modelo. En los controles empeoró levemente (+3,1 % / +2,4 %), sin atribución causal.
+- **Validación en Windows:** 193 aprobadas, 0 fallidas, 1 omitida (`reports/et/tests_et_L2.xml`).
+- **Pendientes:** relevancia sin puntuar en las tres corridas; revisión de Antonella; decisión sobre los identificadores del equipo en las evidencias.
+- **Documentos de cierre:** [mejora.md](mejora.md) (tabla L0·L1·M1, interpretación, limitaciones, conclusiones y mejoras futuras), [datos_personales.md](datos_personales.md) y la sección ET del README.

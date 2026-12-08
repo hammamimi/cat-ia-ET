@@ -11,9 +11,10 @@ CAT-IA clasifica tickets, recupera procedimientos internos simulados y dos sínt
 | Evolución EA1 → EP3 | [Bitácora escrita desde la perspectiva de Antonella](docs/bitacora_evolucion_EA1_EP3.md) y [PDF](deliverables/bitacora_evolucion_EA1_EP3.pdf) | Hitos respaldados por commits y resultados, sin inventar fechas de clases. |
 | EA1 · LLM y RAG | [Informe técnico](docs/02_informe_tecnico.md), [dossier](deliverables/dossier_completo_CAT-IA.pdf) y [presentación](deliverables/presentacion_CAT-IA.pdf) | [Resultados EA1](reports/RESUMEN_RESULTADOS.md) y [fuentes](data/sources.json). |
 | EP2 · agentes y memoria | [Arquitectura y decisiones](docs/03_agentes_ea2.md) y [presentación](docs/presentacion_EA2_CAT-IA.pdf) | [Resultados EP2](reports/EA2_RESULTADOS.md) y [retroalimentación](reports/FEEDBACK_RESULTADOS.md). |
+| **ET · mejora con hipótesis (rama `mejora-et`)** | [Registro de la mejora y resultados](docs/mejora.md), [protocolo experimental](experiments/ambiguous/PROTOCOLO.md), [datos personales](docs/datos_personales.md) y [diagnóstico](docs/diagnostico_et.md) | Evidencias en `reports/et/` (pruebas en Windows y experimento L0·L1·M1 con Ollama). Ver «Etapa ET» más abajo. |
 | EP3 · observabilidad y seguridad | [Presentación actual](docs/presentacion_EP3_CAT-IA.pdf), [texto editable](docs/15_presentacion_ep3.md), [revisión docente](docs/revision_docente_EP3.md) y [contrato JSONL](docs/ep3_registros.md) | [Hallazgos](docs/ep3_hallazgos.md), [pruebas](reports/tests_ep3.xml), [guion](docs/ep3_guion.md) y [recorrido](docs/ep3_pruebas_en_clase.md). |
 
-El [índice de documentos](docs/indice.md) distingue los archivos vigentes de las versiones históricas. Los informes antiguos describen el estado de cada evaluación en su momento; el código de `main` corresponde al estado de EP3.
+El [índice de documentos](docs/indice.md) distingue los archivos vigentes de las versiones históricas. Los informes antiguos describen el estado de cada evaluación en su momento; el código de `main` corresponde al estado de EP3 (etiqueta `ep3-original`). La rama `mejora-et` contiene la etapa ET.
 
 ## Ejecutar
 
@@ -29,6 +30,101 @@ Abre **http://127.0.0.1:8000** para el agente, **http://127.0.0.1:8000/ep3** par
 
 Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del dashboard, filtra un escenario, selecciona `trace_id` y lee el span fallido más profundo. **Abrir evidencia incluida** muestra el baseline anterior, `reports/ep3_traces.jsonl`. Los dos conjuntos corresponden a momentos distintos y no deben mezclarse como una mejora estadística. El dashboard también admite el formato del [archivo JSONL del docente](docs/ep3_lectura_archivo_docente.md), aunque ese archivo no traiga etiquetas de calidad. [Consultas copiables](docs/ep3_pruebas_en_clase.md).
 
+## Etapa ET (rama `mejora-et`)
+
+**Resumen:**
+- Integra RAG (EA1), herramientas y memoria (EP2) y observabilidad (EP3).
+- Corrige la seguridad: el guard de inyección se aplica en todos los flujos.
+- Mejora la observabilidad: bloqueos frente a errores, origen de cada error y decisiones de los guards.
+- Amplía la protección de datos personales.
+- Aplica una mejora derivada de las recomendaciones de EP3: **aclarar consultas con información parcial** (L2).
+- La mejora se evaluó con una hipótesis registrada antes de implementarla: parciales de 1/8 a **8/8**, sin pérdidas en los controles; **hipótesis aceptada**. Detalle, métricas que empeoran y límites en [docs/mejora.md](docs/mejora.md).
+
+### 1. Instalación (Windows, PowerShell)
+
+Requiere **Python 3.12 o 3.13** (las versiones fijadas de `numpy` y `scipy` no admiten 3.10). Ejemplo con el Python 3.13 de Laragon:
+
+```powershell
+cd C:\ruta\a\cat-ia
+& "C:\laragon\bin\python\python-3.13\python.exe" -m venv .venv
+.\.venv\Scripts\python.exe -m pip install -r requirements.txt
+if (-not (Test-Path .env)) { Copy-Item .env.example .env }
+```
+
+`instalar.bat` hace lo mismo con el `python` del PATH, que también debe ser 3.12 o superior. CrewAI es opcional (`instalar_ea2.bat`); sin él se omite una prueba.
+
+### 2. Ejecución
+
+```powershell
+.\iniciar.bat
+```
+
+- Agente: http://127.0.0.1:8000
+- Dashboard: http://127.0.0.1:8000/ep3
+- API: http://127.0.0.1:8000/docs
+
+Por defecto `CATIA_PROVIDER=demo` (simulador, no es un LLM). Para el modelo real, ver la sección 4.
+
+### 3. Pruebas
+
+```powershell
+Remove-Item Env:PYTHONUTF8, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+$env:CATIA_PROVIDER = "demo"
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests --junitxml=reports\et\tests_verificar.xml
+node tests\check_ep3_dashboard_import.js
+```
+
+- **Resultado registrado en Windows (08/12/2026):** 193 aprobadas, 0 fallidas, 1 omitida (CrewAI), en 33,65 s (`reports/et/tests_et_L2.xml`). La prueba del dashboard tiene cuatro secciones OK.
+- `verificar.bat` ejecuta la suite, la cobertura, la prueba del dashboard y las evaluaciones demo, y escribe solo en `reports\et\`.
+- Las pruebas de ET están en `tests/test_et_*.py`: seguridad, evidencias, privacidad, experimento y aclaración.
+
+### 4. Ollama local con `qwen2.5:1.5b` (condiciones del experimento)
+
+```powershell
+.\.venv\Scripts\python.exe -m scripts.prepare_local_ollama      # Ollama portátil v0.33.3 (CPU) en .tools\ (fuera de Git)
+.\iniciar_modelo_local.bat                                        # terminal A: servidor en 127.0.0.1:11435
+$env:OLLAMA_HOST = "127.0.0.1:11435"                              # terminal B
+.\.tools\ollama\ollama.exe pull qwen2.5:1.5b
+```
+
+Para usar el modelo en la app, en `.env` hay que fijar `CATIA_PROVIDER=ollama` y `OLLAMA_URL=http://127.0.0.1:11435`, y después reiniciar con `iniciar.bat`. Para una prueba breve real, que escribe en `reports\et\`: `.\.venv\Scripts\python.exe -m scripts.smoke_llm`.
+
+### 5. Dashboard de observabilidad (`/ep3`)
+
+- Con «Archivo de spans» se carga `runtime/traces.jsonl` (uso local) o `reports/et/experimento_ambiguas/<corrida>/spans.jsonl` (experimento). El archivo se procesa solo en el navegador.
+- **Tarjetas:** «Trazas con error técnico» (excluye bloqueos y retenciones), «Bloqueos de seguridad», «Retenciones de salida» y «p95 ms sin bloqueos».
+- **Por traza:** «Error original» con sus propagaciones y el panel «Decisiones de guard». Muestra `guard.input` (permitido/bloqueado), `guard.clarity` (aclaración solicitada/accionable) y `guard.output` (aceptado/retenido).
+- La casilla «Mostrar input/output saneados» está desactivada por defecto y su filtro es parcial. Detalle en [datos_personales.md](docs/datos_personales.md).
+
+### 6. Reproducir el experimento (L0 · L1 · M1)
+
+El protocolo, los casos y los criterios están en [experiments/ambiguous/PROTOCOLO.md](experiments/ambiguous/PROTOCOLO.md). L0 es el código EP3, L1 `mejora-et` sin L2 (commit `9dea6c9`) y M1 `mejora-et` con L2.
+
+```powershell
+git worktree add --detach ..\cat-ia-EP3 ep3-original          # L0 en una carpeta separada
+$env:OLLAMA_URL = "http://127.0.0.1:11435"; $env:OLLAMA_MODEL = "qwen2.5:1.5b"
+$stamp = Get-Date -Format "yyyyMMdd_HHmm"; $base = "reports\et\experimento_ambiguas"
+.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root ..\cat-ia-EP3 --label L0 --out "$base\L0_$stamp" --provider ollama --repetitions 3
+.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root . --label M1 --out "$base\M1_$stamp" --provider ollama --repetitions 3
+.\.venv\Scripts\python.exe experiments\ambiguous\compare_runs.py "$base\L0_$stamp" "$base\M1_$stamp"
+```
+
+- Para reproducir L1, crea otro worktree en `9dea6c9` y úsalo como `--code-root`.
+- El ejecutor se detiene si Ollama no responde, si falta el modelo, si un caso no cumple el contrato `Ticket` o si la carpeta de salida no está vacía.
+- `compare_runs.py --decision` aplica los criterios registrados y se niega a dar un veredicto si las condiciones difieren.
+- Sin Ollama, `--provider demo` permite ensayar el ejecutor, pero **no** es una evaluación del LLM.
+
+### 7. Evidencias ET
+
+| Evidencia | Contenido |
+|---|---|
+| `reports/et/tests_et_*.xml` y `pytest_et_*.txt` | Pruebas en Windows: línea base, rondas 1 a 3 y L2 |
+| `reports/et/llm_smoke_20261207T041925Z.json` | Prueba de integración real con Ollama |
+| `reports/et/experimento_ambiguas/{L0,L1,M1}_*/` | `environment.json` (condiciones), `rows.json` (78 turnos), `summary.json` y `spans.jsonl` (trazas para el dashboard) |
+| `reports/et/experimento_ambiguas/comparacion_*.txt` | Comparaciones L0-L1 y L1-M1 con la decisión |
+
+Las evidencias de EP3 en `reports/` no se modifican: los evaluadores escriben siempre en `reports/et/` con fecha y hora. **No implementado en ET** (registrado como mejora futura): sinónimos en RAG, reducción de `evidence_mismatch`, arranque en frío y rediseño visual del dashboard.
+
 ## Observabilidad EP3 en breve
 
 Cada consulta crea una raíz `turn` y spans hijos para controles, planificación, herramientas, generación y validación. El agente escribe `runtime/traces.jsonl`; cada línea lleva `trace_id` (consulta), `span_id` (paso), `parent_span_id` (paso que lo llamó), `name`, `started_at`, `latency_ms`, `tokens_in`, `tokens_out`, `ok` y, cuando falla, `error_type` y `error_message`. Los tokens no conocidos son `null`, no cero. [Contrato completo y cálculo](docs/ep3_registros.md).
@@ -40,16 +136,16 @@ Ejemplo de salida en modo demo: «Necesito cotizar soporte técnico para mi VPN�
 ## Verificar y entregar
 
 ```powershell
-.\.venv\Scripts\python.exe -m pytest -q tests --junitxml=reports/tests_ep3.xml
+.\.venv\Scripts\python.exe -m pytest -q tests --junitxml=reports/et/tests_verificar.xml
 .\.venv\Scripts\python.exe -m scripts.evaluate_teacher_review --provider demo
 .\.venv\Scripts\python.exe -m scripts.build_ep3_documents
 .\.venv\Scripts\python.exe -m scripts.package
 .\.venv\Scripts\python.exe -m scripts.check_package
 ```
 
-Para comprobar el importador del dashboard con ambos formatos JSONL y el borrado de métricas anteriores, ejecuta `node tests/check_ep3_dashboard_import.js` si tienes Node instalado. Esta prueba es adicional a la suite Python.
+`reports/tests_ep3.xml` es evidencia histórica de EP3; las ejecuciones nuevas escriben en `reports/et/`. `scripts.build_ep3_documents` regenera documentos de EP3 y solo debe usarse de forma deliberada. Para comprobar el importador del dashboard con ambos formatos JSONL y el borrado de métricas anteriores, ejecuta `node tests/check_ep3_dashboard_import.js` si tienes Node instalado. Esta prueba es adicional a la suite Python.
 
-La última suite registrada tiene **90 pruebas aprobadas**. En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
+En EP3 la suite registró **90 pruebas aprobadas**; en ET, **193 aprobadas y 1 omitida** (ver «Etapa ET»). En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
 
 El ZIP entregable se genera en `dist/CAT-IA_entrega.zip`. `.env`, modelos, memoria SQLite, trazas locales, cachés y ZIP generados quedan fuera de Git. El paquete incluye código, dependencias, corpus, pruebas, documentación, evidencias y presentaciones, y se verifica por hashes y arranque desde una extracción aislada usando las dependencias instaladas.
 

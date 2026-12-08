@@ -7,7 +7,7 @@ Rama `mejora-et` de la copia `Descargas\cat-ia-ET`. La versión EP3 queda conser
 - Segunda ronda (observabilidad, métricas, vista segura de input/output y experimento): **validada en Windows con 144 aprobadas, 2 fallidas por la codificación cp1252 y 1 omitida**. Corregida en la tercera ronda.
 - Tercera ronda (codificación permanente, filtro de nombres y direcciones en `catia/privacy.py`, protocolo v1.1 con casos de información parcial): **validada en Windows sin variables UTF-8 temporales: 160 aprobadas, 0 fallidas, 1 omitida, 20,10 s**. **Ronda de correcciones técnicas cerrada el 07/12/2026**; no se harán más cambios funcionales sin autorización.
 - Preparación completada (01:20): 3 commits locales, worktree EP3 y Ollama 0.33.3 con `qwen2.5:1.5b`. La prueba real tardó 21,99 s. Se encontró un truncado de la justificación a 300 caracteres, registrado sin corregir.
-- La mejora experimental (L2/M1) **no** está implementada. El protocolo v1.1 está registrado en [`experiments/ambiguous/PROTOCOLO.md`](../experiments/ambiguous/PROTOCOLO.md); faltan la validación de las etiquetas y las líneas base L0 y L1 con Ollama.
+- **L2 implementada (commit `a5b6f5c`) y evaluada con Ollama (M1, 08/12/2026): HIPÓTESIS ACEPTADA.** Los cinco criterios cuantitativos se cumplen. La relevancia revisada por las dos estudiantes **todavía no está puntuada**. Resultados y conclusiones en «Evaluación M1» y «Conclusiones». El protocolo v1.1 está registrado en [`experiments/ambiguous/PROTOCOLO.md`](../experiments/ambiguous/PROTOCOLO.md); faltan la validación de las etiquetas y las líneas base L0 y L1 con Ollama.
 
 ---
 
@@ -499,7 +499,7 @@ Supuestos:
 - La **fecha de entrega no está registrada** en el repositorio. Si no hay margen, la opción de menor riesgo es ejecutar L0 y L1 completas en una sola sesión y revisar la relevancia después, porque la métrica primaria es automática.
 - Reducir las repeticiones cambiaría el protocolo y requeriría registrarlo como v1.2 **antes** de ejecutar.
 
-## Comandos definitivos de L0 y L1 (no ejecutar sin autorización)
+## Comandos de L0 y L1 (ejecutados el 08/12/2026)
 
 **0. Validación de etiquetas** (antes de cualquier corrida):
 - Miriam validó el 07/12/2026 a las 01:26 (registrado en la sección 9 de `PROTOCOLO.md`).
@@ -593,7 +593,7 @@ Ejecutadas por Miriam en su equipo con Ollama 0.33.3 (CPU, puerto 11435) y `qwen
 
 ## Mejora L2: aclaración de consultas con información parcial (08/12/2026)
 
-Autorizada por Miriam el 08/12/2026. Casos, etiquetas, hipótesis y criterios de la v1.1 **sin cambios**: `cases.json` y `run_experiment.py` conservan los hash de L0 y L1, y una prueba lo verifica. **La evaluación real M1 todavía no se ha ejecutado.**
+Autorizada por Miriam el 08/12/2026. Casos, etiquetas, hipótesis y criterios de la v1.1 **sin cambios**: `cases.json` y `run_experiment.py` conservan los hash de L0 y L1, y una prueba lo verifica. La evaluación real M1 se ejecutó el 08/12/2026; ver «Evaluación M1».
 
 **Lógica implementada** (`catia/guardrails.py`, sin LLM y antes de planificar, buscar o generar):
 
@@ -649,7 +649,7 @@ Autorizada por Miriam el 08/12/2026. Casos, etiquetas, hipótesis y criterios de
 - La regla de referente solo reconoce referentes contrastivos explícitos. «¿Qué hago?» con varios temas sigue continuando el último tema, como en EP3.
 - Los `evidence_mismatch` de los controles C03, C06 y C07 **no se tocan**, porque son ajenos a la hipótesis. M1 los heredará.
 
-### Comandos de la evaluación M1 (no ejecutar sin autorización)
+### Comandos de la evaluación M1 (ejecutados el 08/12/2026)
 
 1. **Validar en Windows y hacer commit** (resultado esperado: 193 aprobadas, 0 fallidas, 1 omitida):
 ```powershell
@@ -681,7 +681,92 @@ $base = "reports\et\experimento_ambiguas"
 - **Duración estimada:** L0 duró unos 31 min y L1 unos 25 min. M1 debería tardar **menos que L1**, porque los 7 turnos parciales evaluados dejan de llamar al modelo (21 de 78 turnos por corrida). Es una estimación; puede rondar los 20 min.
 - **Límite declarado:** M1 se ejecuta después y en otra sesión que L1. El protocolo pedía L0 y L1 en la misma sesión; para M1 basta con que `compare_runs.py` confirme condiciones idénticas.
 
-## Requisitos del examen transversal: cobertura (07/12/2026)
+## Evaluación M1: resultados reales (08/12/2026)
+
+Ejecutada por Miriam con el código `mejora-et` en `16e34af` (L2 en `a5b6f5c` más documentación), contra el mismo servidor Ollama. **Verificado por Claude** sobre las evidencias, sin modificarlas: hash de los archivos registrados antes y después del análisis.
+
+**Evidencias:**
+- `reports/et/experimento_ambiguas/M1_20261208_1908/`: `environment.json`, `rows.json`, `summary.json` y `spans.jsonl`. Inicio 22:08 UTC; duración ≈ 17 min.
+- `reports/et/experimento_ambiguas/M1_20261208_1908.log`.
+- `reports/et/experimento_ambiguas/comparacion_L1_M1_20261208.txt`: salida de `compare_runs.py L1 M1 --decision`.
+
+**Validez y equivalencia:**
+- `compare_runs.py` no informa condiciones distintas entre L1 y M1: mismo servidor, Ollama 0.33.3, digest `65ec0654…`, prompt v5 `70db1edb…`, `rag.json`, parámetros del código, casos `f5a49f27…`, ejecutor `92e7954d…`, 3 repeticiones y los mismos 26 casos.
+- `git_dirty_tracked=false`, 0 errores técnicos y corrida válida.
+
+**Decisión registrada por el comparador:**
+- Primaria parcial (≥6/8 y ≥ línea base + 2): **True**.
+- Sin señal, sin pérdida: **True**.
+- Controles, sin pérdida: **True**.
+- Sin más aclaraciones innecesarias: **True**.
+- C10 se abstiene: **True**.
+- Resultado: **HIPÓTESIS ACEPTADA**. La relevancia se informa aparte y está pendiente.
+
+**Comportamiento observado en M1:**
+- **Las 7 consultas parciales que fallaban en L1 ahora piden aclaración en las 3 repeticiones:** A08, A10, P01, P02, P04, P05 y P06. A10 lo resuelve la regla `referente_ambiguo` («confirma a qué tema te refieres: facturación o cobros o la VPN»); las otras seis, `servicio_sin_situacion`. P03 sigue aclarándose por la puerta de dominio anterior.
+- **Spans `guard.clarity`** (sin calentamiento): 66 `clear`, 18 `clarify · servicio_sin_situacion` y 3 `clarify · referente_ambiguo`.
+- **Controles:** iguales que en L1. C01, C02, C04, C05, C08, C09 y C10 son correctos; C03, C06 y C07 siguen en `evidence_mismatch`, una limitación ajena a la hipótesis que no se corrigió. C09 mantuvo la memoria (borrador de Facturación en las 3 repeticiones).
+
+## Tabla definitiva de comparación L0 · L1 · M1
+
+| Métrica | L0 · `ep3-original` | L1 · `mejora-et` sin L2 | M1 · `mejora-et` con L2 | L1 → M1 |
+|---|---:|---:|---:|---|
+| Turnos evaluados / errores técnicos / válida | 78 / 0 / Sí | 78 / 0 / Sí | 78 / 0 / Sí | = |
+| **Primaria: parciales correctos (n=8)** | 1/8 | 1/8 | **8/8** | **+7** ✔ |
+| Sin señal correctos (n=8) | 8/8 | 8/8 | 8/8 | = ✔ |
+| Ambiguos correctos (n=16) | 9/16 | 9/16 | 16/16 | +7 |
+| Controles correctos (n=10) | 7/10 | 7/10 | 7/10 | = ✔ |
+| Aclaraciones innecesarias en controles | 0 % | 0 % | 0 % | = ✔ |
+| C10 se abstiene | Sí | Sí | Sí | = ✔ |
+| Consistencia de estado entre repeticiones | 100 % | 100 % | 100 % | = |
+| Estados (78 turnos): `insufficient_context` / `draft` / `evidence_mismatch` | 30 / 24 / 24 | 30 / 24 / 24 | 51 / 18 / 9 | Aclaraciones en lugar de borradores retenidos o especulativos |
+| Turnos evaluados con LLM / tokens de entrada / tokens de salida | 48 / 70.194 / 11.577 | 48 / 70.194 / 11.577 | 27 / 39.048 / 6.459 | −21 turnos; tokens −44,4 % / −44,2 % |
+| Latencia global: mediana / p95 | 27.937 / 39.139 ms | 22.734 / 31.586 ms | **31,6** / 27.337 ms | Ver nota |
+| Latencia en controles con borrador esperado (n=27): mediana / p95 | 31.230 / 38.752 ms | 24.199 / 30.567 ms | 24.954 / 31.289 ms | **+3,1 % / +2,4 % (empeora)** |
+| Latencia en parciales (n=24): mediana / p95 | 30.041 / 42.238 ms | 25.513 / 33.015 ms | 13,7 / 35,8 ms | Aclaración sin LLM |
+| Latencia sin señal (n=24): mediana | 40,1 ms | 20,5 ms | 26,7 ms | Sin LLM en las tres |
+| Duración aproximada de la corrida | ≈ 31 min | ≈ 25 min | ≈ 17 min | — |
+| Relevancia revisada (0 / 0,5 / 1) | **No puntuada** | **No puntuada** | **No puntuada** | Pendiente |
+
+**Nota sobre la latencia global:** en M1 la **mediana es 31,6 ms** (milisegundos, no 31.595 ms). Más de la mitad de los turnos evaluados (51 de 78) terminan en una aclaración o abstención sin llamar al modelo, así que la mediana global deja de describir los turnos con LLM y **no es comparable** con L0 y L1. Para comparar se usa la latencia de los controles con borrador esperado, que **empeoró levemente** (+3,1 % en la mediana y +2,4 % en el p95). Con una sola corrida por versión, esa diferencia está dentro de la variación esperable entre ejecuciones (en esos mismos controles, L0 y L1, con el mismo código de generación, difirieron un 22,5 %). No se interpreta como un efecto de L2.
+
+## Interpretación
+
+1. **H1 se acepta con los criterios registrados antes de la mejora.** Las consultas con información parcial pasan de 1/8 a 8/8 casos correctos sin pérdidas en los demás grupos. El cambio es consistente en las 3 repeticiones de cada caso.
+2. **El efecto proviene del mecanismo diseñado.** Las trazas de M1 muestran que las 7 aclaraciones nuevas las produce `guard.clarity` antes de planificar, buscar o generar; no hay un cambio de comportamiento del modelo. En L1 esos casos generaban borradores que se retenían (5) o se entregaban sin preguntar (2).
+3. **Beneficio secundario:** menos llamadas al modelo en los turnos evaluados (de 48 a 27), con unos 44 % menos de tokens y respuestas inmediatas para las consultas incompletas. Es consecuencia de preguntar en lugar de generar, no una optimización de rendimiento.
+4. **Lo que no cambió:** los controles (7/10) y sus tres `evidence_mismatch` (C03, C06 y C07) siguen iguales. L2 no mejora la redacción ni la validación temática del borrador.
+5. **Seguridad y privacidad:** el guard de inyección se evalúa antes de L2, la aclaración no repite datos del usuario y las trazas solo agregan nombres de temas. Lo verifican 193 pruebas en Windows.
+
+## Limitaciones del resultado
+
+- **No es una evaluación ciega:** las reglas de L2 se diseñaron conociendo los 26 casos, y el dataset de evaluación se usó para calibrarlas (4 falsos positivos corregidos con construcciones gramaticales generales). El 8/8 mide estos casos, no la generalización a consultas reales.
+- **Muestra pequeña y sintética:** 8 casos en la métrica primaria, 3 repeticiones y un solo modelo (`qwen2.5:1.5b`) en un solo equipo con CPU.
+- **Validación incompleta:** la **revisión independiente de Antonella** de las etiquetas sigue pendiente (desviación registrada), y la **relevancia no se puntuó** en ninguna corrida. No se informan valores de relevancia.
+- **Efecto de orden y de sesión:** L0, L1 y M1 se ejecutaron una vez cada una y en ese orden. M1 corrió en una sesión posterior. Las diferencias de latencia no se atribuyen al código.
+- **Reglas léxicas en español:** pueden pedir aclaración ante una situación expresada con palabras no previstas, o aceptar una consulta vaga con verbo de solicitud. La pregunta es genérica por tema; con dos temas se lee «facturación o cobros o la VPN», una redacción mejorable.
+- **Truncado por `maxLength`:** la justificación (300 caracteres) y la respuesta (650) pueden quedar cortadas en ambas versiones (hallazgo del 07/12, sin corregir).
+- **`evidence_mismatch` en controles:** el 30 % de los controles termina retenido en todas las versiones, lo que limita la utilidad práctica de los borradores.
+
+## Conclusiones
+
+1. Según los criterios definidos y registrados **antes** de implementarla, la mejora L2 cumple la hipótesis. Ante una consulta que nombra un servicio sin describir el problema, o que usa un referente ambiguo entre varios temas, CAT-IA pide una aclaración pertinente en vez de redactar un borrador especulativo o retenido: de 1/8 a 8/8, sin pérdidas en las consultas sin señal (8/8), en los controles (7/10) ni en las aclaraciones innecesarias (0 %).
+2. La comparación es válida en lo técnico: condiciones idénticas verificadas automáticamente entre L1 y M1, 0 % de errores técnicos y 100 % de consistencia.
+3. L0 y L1 obtuvieron resultados idénticos. Las correcciones de seguridad, privacidad y observabilidad de la etapa ET no alteraron el comportamiento experimental, aunque corrigen defectos verificables: 26 de las 51 pruebas de la ronda 1 fallan con el código EP3 (inyección con saltos de línea, guard ausente en EA1, sobrescritura de evidencias, entre otros).
+4. Algunas métricas empeoran o no mejoran, y se informan: latencia de controles +3,1 % / +2,4 % (sin atribución causal), controles estancados en 7/10 y relevancia sin medir.
+5. Por ser un resultado sobre 26 casos sintéticos y no ciego, la conclusión válida es: **«la mejora corrige el tipo de fallo observado en EP3 en los casos registrados»**, no «CAT-IA comprende consultas ambiguas en general».
+
+## Mejoras futuras (registradas, no implementadas)
+
+| Mejora | Motivo observado | Cómo medirla |
+|---|---|---|
+| **Reconocimiento de sinónimos en RAG** | La recuperación y la detección de temas son léxicas: «portal» o «boleta» no se reconocen como señal, y las paráfrasis no previstas fallan | Recall y precisión de contexto en un conjunto de paráfrasis etiquetado; casos sin señal antes y después |
+| **Reducción de `evidence_mismatch`** | C03, C06 y C07 se retienen en L0, L1 y M1 (30 % de los controles) | Controles correctos y tasa de retención con las mismas condiciones; revisar `validate_alignment`, `supports_topic` y el prompt sin relajar la verificación de citas |
+| **Optimización del arranque en frío** | El primer turno con modelo carga `qwen2.5:1.5b` en CPU (el ejecutor usa un turno de calentamiento) y la generación tarda entre 20 y 40 s | Latencia del primer turno y p95 con `keep_alive`, precarga al iniciar la API o un modelo cuantizado, en las mismas condiciones |
+| **Rediseño visual del dashboard** | La vista prioriza la trazabilidad sobre la legibilidad (tarjetas, árbol JSON y panel de guards) | Tareas de lectura con tiempo y acierto (encontrar el error original, el bloqueo o la aclaración) antes y después |
+| Redacción de la aclaración y límites de `maxLength` | «facturación o cobros o la VPN» y justificaciones truncadas | Revisión de relevancia y fidelidad por ambas estudiantes |
+
+## Requisitos del examen transversal: cobertura (actualizada el 08/12/2026)
 
 **Fuente:** requisitos comunicados por el profesor en clases, transcritos por Miriam el 07/12/2026. No hay una pauta escrita independiente. Entrega: martes 08/12/2026, 23:59.
 
@@ -690,26 +775,62 @@ $base = "reports\et\experimento_ambiguas"
 | 1 | Integración de RAG de EP1 | ✔ Existente | `catia/retrieval.py`, `config/rag.json`, `data/`; evaluación en `scripts/evaluate.py` (ahora con guard) |
 | 2 | Herramientas y memoria de EP2 | ✔ Existente | `catia/tools.py` (LangChain), `catia/orchestration.py` (ReAct/CrewAI), `catia/memory.py` (SQLite, ventana de 3, caducidad) |
 | 3 | Métricas, trazabilidad y observabilidad de EP3 | ✔ Existente y ampliado | `catia/telemetry.py` (bloqueo o retención frente a error, origen o propagación), `web/ep3.js` (decisiones de guard, p95 sin bloqueos), `catia/evidence.py` (condiciones de cada corrida) |
-| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ◐ **Implementada el 08/12** (L2), falta la evaluación M1 | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
+| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ✔ **Implementada y evaluada** (L2 → M1, hipótesis aceptada) | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
 | 5 | Hipótesis cuantificable antes de implementar | ✔ Registrada | `PROTOCOLO.md` v1.1: H1/H0 y criterio ≥6/8 y ≥ L1 + 2. Validación de Miriam registrada; **revisión de Antonella pendiente** |
-| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ◐ L0 y L1 ejecutadas con condiciones idénticas; falta M1 | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
-| 7 | Informar todas las métricas, incluidas las que empeoren | ◐ Parcial | Ya informado: exactitud de categoría de `scripts.evaluate` de 1,0 a 0,95 por T17, y la falla en Windows de la ronda 2. `compare_runs.py` imprime todas las métricas. **Pendiente:** resultados del experimento |
-| 8 | Documentar la mejora y sus resultados en `docs/mejora.md` | ◐ Parcial | Este documento. **Pendiente:** resultados de L0/L1/M1 y conclusiones |
-| 9 | Tratamiento de datos personales en `docs/datos_personales.md` | ✘ **Falta el archivo** | Hay contenido en `docs/privacidad.md` (EP3) y en las secciones de privacidad de este documento, pero **no existe `docs/datos_personales.md`**. Brecha documental, sin cambio de código |
+| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ✔ L0, L1 y M1 con 3 repeticiones y condiciones idénticas verificadas | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
+| 7 | Informar todas las métricas, incluidas las que empeoren | ✔ | Tabla L0·L1·M1: latencia de controles +3,1 % / +2,4 %, controles estancados en 7/10, `evidence_mismatch` en el 30 % de los controles, exactitud EA1 de 1,0 a 0,95 por T17 y la falla en Windows de la ronda 2. **La relevancia no se midió y se declara así** |
+| 8 | Documentar la mejora y sus resultados en `docs/mejora.md` | ✔ | Este documento: hipótesis, protocolo, implementación, resultados, interpretación, limitaciones y conclusiones |
+| 9 | Tratamiento de datos personales en `docs/datos_personales.md` | ✔ **Creado el 08/12** | Inventario, medidas con referencias al código, retención, dashboard, pruebas, revisión de evidencias y límites |
 | 10 | Pruebas automatizadas de protección de datos personales | ✔ | `tests/test_privacy.py` (EP3), `tests/test_et_privacy.py`, `tests/test_et_evidence.py` (trazas sin PII), `tests/check_ep3_dashboard_import.js` (vista saneada) |
-| 11 | Conservar las trazas de ambas versiones y visualizarlas en el dashboard | ◐ Preparado | Cada corrida escribe `spans.jsonl` en `reports/et/experimento_ambiguas/<L0|L1>_…/`, en formato CAT-IA v1, cargable con «Archivo de spans» en `/ep3`. Las trazas de L0 no traen `outcome`, y el dashboard lo infiere. **Pendiente:** ejecutar y **versionar** `reports/et/` (hoy sin seguimiento) |
-| 12 | Repositorio completo con README e instrucciones | ◐ Parcial | El README es el de EP3 (sin cambios) y no menciona la etapa ET, el experimento ni `reports/et/`. `docs/indice.md` sí enlaza ET. **Brecha:** sección ET en el README |
-| 13 | Conclusiones fundamentadas en evidencia | ✘ Pendiente | Dependen de L0/L1/M1 |
-| 14 | Demostración técnica y defensa individual | ✘ Pendiente | Hay guiones de EP3 (`docs/ep3_guion.md`, `docs/ep3_pruebas_en_clase.md`). Falta un guion ET para cada integrante |
+| 11 | Conservar las trazas de ambas versiones y visualizarlas en el dashboard | ◐ | `spans.jsonl` de L0, L1 y M1 en formato CAT-IA v1, cargables en `/ep3`. **Pendiente:** versionar `reports/et/` (los `.log` requieren `git add -f` porque `.gitignore` excluye `*.log`) y decidir sobre los identificadores del equipo |
+| 12 | Repositorio completo con README e instrucciones | ✔ **Actualizado el 08/12** | Sección ET en el README: instalación, ejecución, pruebas, dashboard, Ollama y reproducción de L0/L1/M1 |
+| 13 | Conclusiones fundamentadas en evidencia | ✔ | Sección «Conclusiones», con alcance limitado a los casos registrados |
+| 14 | Demostración técnica y defensa individual | ✘ Pendiente | Falta un guion ET por integrante. La demostración de datos personales está en `docs/datos_personales.md` §6. La defensa es individual: cada integrante debe preparar la suya |
 
 **Ruta crítica hasta el 08/12, 23:59:** L0+L1 (~1 h) → revisión de relevancia → implementar M1 (requiere autorización) → corrida M1 (~25–35 min) → comparación y conclusiones → `docs/datos_personales.md`, sección ET del README y guion de defensa. Las brechas 9, 12 y 14 son solo de documentación y pueden avanzar mientras corre el experimento.
 
+## Revisión de evidencias antes de incorporarlas a Git (08/12/2026)
+
+Revisión de solo lectura de todo `reports/et/` (archivos UTF-16 convertidos). El detalle está en [datos_personales.md](datos_personales.md) §4.
+- **Sin** correos, teléfonos, tokens, claves ni IP externas.
+- Los RUT son solo valores ficticios en los nombres de pruebas.
+- Los tickets son sintéticos.
+- **A decidir:** la ruta `C:\Users\miria` (8 archivos) y `hostname="Miriam"` (5 XML) identifican el equipo de pruebas.
+- **Archivos que `git add` omite:** `.gitignore` excluye `*.log`, así que `L0/L1/M1_*.log` necesitan `git add -f` para conservarse. Repiten la salida de consola, y la evidencia principal está en `rows.json`, `summary.json` y `spans.jsonl`.
+
+## Pendiente para cumplir el examen transversal
+
+| # | Tarea | Responsable | Bloquea |
+|---|---|---|---|
+| 1 | Puntuar la relevancia de L0, L1 y M1 por separado (`relevance_review.reviewer_a` / `reviewer_b` en cada `rows.json`). Si se hace sobre copias, conservar los originales | Antonella y Miriam | Métrica secundaria del protocolo |
+| 2 | Revisión independiente de las etiquetas del protocolo (sección 9) | Antonella | Cierre de la desviación |
+| 3 | Decidir cómo versionar los identificadores del equipo y hacer commit de `reports/et/` | Equipo | Requisito 11 |
+| 4 | Guion de demostración y defensa individual ET | Cada integrante | Requisito 14 |
+| 5 | Regenerar el paquete de entrega, si el profesor pide ZIP (`scripts.package`) | Equipo | Entrega |
+
+## Comandos para consolidar la entrega (sin push)
+
+```powershell
+cd C:\Users\miria\Downloads\cat-ia-ET
+git status --short
+# 1. Documentación de cierre
+git add docs/mejora.md docs/diagnostico_et.md docs/datos_personales.md docs/indice.md README.md experiments/ambiguous/PROTOCOLO.md
+git commit -m "ET: resultados M1, comparación L0-L1-M1, conclusiones, datos personales y README"
+# 2. Evidencias (después de decidir sobre la ruta del usuario y el hostname)
+git add reports/et
+git add -f reports/et/experimento_ambiguas/L0_20261208_1724.log reports/et/experimento_ambiguas/L1_20261208_1724.log reports/et/experimento_ambiguas/M1_20261208_1908.log
+git commit -m "ET: evidencias de pruebas y del experimento L0, L1 y M1"
+# 3. Verificación final
+git status --short
+git log --oneline -10
+git rev-parse --short main                  # e627a83
+git push --dry-run origin mejora-et         # debe fallar: DISABLED
+```
+
 ## Pendiente de la usuaria
 
-1. Validar L2 en Windows y hacer los commits (comandos de M1, paso 1).
-2. Autorizar y ejecutar M1 (paso 2). Entrega: 08/12/2026, 23:59.
-3. Puntuar la relevancia de L0/L1/M1 por separado (Antonella y Miriam).
-4. Revisión independiente de Antonella del protocolo, que sigue pendiente (desviación registrada).
-5. Autorizar las brechas documentales: `docs/datos_personales.md`, sección ET del README, conclusiones y guion de defensa.
-5. Revisar `reports/et/` antes de versionarlo. Contiene salidas de pytest y una respuesta generada para un ticket sintético, sin datos personales reales.
-6. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano.
+1. Revisar y hacer commit de la documentación (paso 1 de «Comandos para consolidar la entrega»).
+2. Decidir sobre los identificadores del equipo y hacer commit de las evidencias (paso 2).
+3. Puntuar la relevancia (las dos revisoras) y la revisión de Antonella, que siguen pendientes.
+4. Preparar el guion de defensa individual.
+5. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano (no está en Git).
