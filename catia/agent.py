@@ -164,7 +164,7 @@ class ConversationAgent(Agent):
         started = time.perf_counter()
         clean = redact(ticket.text)
         from .guardrails import (EvidenceMismatch, UnsafeInstruction, assess_clarity, check_input,
-                                 clarification_message, expand_query, select_context)
+                                 clarification_message, expand_query, select_context, trace_lexicon)
         # ET: guard.input se evalúa antes de leer memoria o construir la consulta, para que
         # el texto hostil no se combine con antecedentes ni se expanda hacia la búsqueda.
         blocked = None
@@ -175,7 +175,11 @@ class ConversationAgent(Agent):
         if blocked:
             memory, context_control = {}, {'action': 'blocked_input', 'topic_change': False, 'topics': []}
             query = clean[:6000]
+            lexicon_rules = []
         else:
+            # ET · M2: solo texto redactado y aceptado por guard.input pasa por el léxico;
+            # la traza guarda ids de reglas. La consulta original no se reemplaza.
+            lexicon_rules = trace_lexicon(clean)
             memory, context_control = select_context(clean, previous, self.memory, ticket.use_context)
             # context_control se devuelve a la UI para explicar un descarte de memoria.
             # Ignorar contexto en una consulta no borra el historial guardado.
@@ -276,7 +280,7 @@ class ConversationAgent(Agent):
             "config": {**self.retriever.config.model_dump(), "prompt_version": "v5"},
             "decision": state.decision.model_dump(), "priority": priority, "first_response_hours": sla,
             "policy": {"source_id": policy.id, "text": policy.text, "sha256": policy.sha256},
-            "sources": state.hits, "steps": steps, "usage": state.usage,
+            "sources": state.hits, "steps": steps, "usage": state.usage, "lexicon_rules": lexicon_rules,
             "timings": {"retrieval_ms": round(state.retrieval_ms, 2), "generation_ms": round(state.generation_ms, 2),
                         "total_ms": round((time.perf_counter() - started) * 1000, 2)},
             "human_approval_required": True,

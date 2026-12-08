@@ -18,7 +18,8 @@ SPAN_FIELDS = {'schema_version', 'trace_id', 'span_id', 'parent_span_id', 'name'
                'tokens_in', 'tokens_out', 'ok', 'error_type', 'error_message', 'latency_ms', 'process_cpu_ms',
                'status', 'provider', 'model', 'count', 'category', 'outcome', 'error_origin', 'origin_span_id',
                'guard_decision', 'guard_rule', 'done_reason', 'output_budget',
-               'clarity_topics'}  # L2: solo nombres de temas, nunca texto del usuario
+               'clarity_topics',  # L2: solo nombres de temas, nunca texto del usuario
+               'lexicon_rules', 'lexicon_topics', 'lexicon_suppressed'}  # M2: ids de reglas y temas
 
 
 def historical_hashes():

@@ -104,16 +104,18 @@ class DemoGenerator:
         if memory and not any(w in text for w in ["factur", "cobro", "plan", "precio", "firefox", "vpn", "phishing"]):
             text += " " + " ".join(memory.get("recent_user_messages", [])).lower()
         from .guardrails import intent_topics
+        # ET · M2: el simulador usa la intención detectada (incluido el léxico controlado)
+        # cuando es un único tema, como lo haría el LLM; las listas literales se conservan.
         intent = intent_topics(text)
         if intent == {'commercial'}:
             category = 'Dudas Comerciales'
         elif 'security' in intent:
             category = 'Soporte Técnico'
-        elif any(w in text for w in ["factur", "cobro", "cobraron", "cargo", "pago"]):
+        elif intent == {'billing'} or any(w in text for w in ["factur", "cobro", "cobraron", "cargo", "pago"]):
             category = "Facturación"
         elif 'commercial' in intent:
             category = "Dudas Comerciales"
-        elif any(w in text for w in ["sugier", "sugerencia", "propongo", "mejora"]):
+        elif intent == {'suggestion'} or any(w in text for w in ["sugier", "sugerencia", "propongo", "mejora"]):
             category = "Sugerencias"
         elif intent & {'vpn', 'security', 'browser', 'access'} or any(w in text for w in ["firefox", "vpn", "acceso", "contraseña", "error", "internet", "correo", "phishing", "portal"]):
             category = "Soporte Técnico"

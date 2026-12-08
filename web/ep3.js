@@ -34,7 +34,7 @@ function preview(value){
 const KEEP=['schema_version','trace_id','span_id','parent_span_id','name','scenario','started_at','latency_ms',
  'tokens_in','tokens_out','ok','error_type','error_message','process_cpu_ms','count','status','provider','model',
  'category','expected_category','evaluation_case','repetition','quality','quality_method','review_evidence',
- 'done_reason','output_budget','source_ids','outcome','error_origin','origin_span_id','guard_decision','guard_rule','source_format','clarity_topics',
+ 'done_reason','output_budget','source_ids','outcome','error_origin','origin_span_id','guard_decision','guard_rule','source_format','clarity_topics','lexicon_rules','lexicon_topics','lexicon_suppressed',
  'input_preview','output_preview'];
 const FREE_TEXT=new Set(['error_message','quality_method','review_evidence']);
 const DROP=new Set(['input','output','prompt','response','messages','ticket','text','suggested_reply','summary']);
@@ -162,7 +162,7 @@ function render(){
  $('chart').replaceChildren(...roots.map(r=>{const d=node('div',r.trace_id.slice(0,8)+' · '+r.scenario+' · '+r.latency_ms.toFixed(1)+' ms');const b=document.createElement('div');b.className='bar';b.style.width=(100*r.latency_ms/Math.max(1,...lat))+'%';d.append(b);return d;}));
  $('trace').replaceChildren(...roots.map(r=>new Option(r.trace_id,r.trace_id)));showTrace();
 }
-const GUARD_LABEL={allowed:'Permitido',accepted:'Aceptado',blocked:'Bloqueado',retained:'Retenido',clarify:'Aclaración solicitada',clear:'Consulta accionable'};
+const GUARD_LABEL={allowed:'Permitido',accepted:'Aceptado',blocked:'Bloqueado',retained:'Retenido',clarify:'Aclaración solicitada',clear:'Consulta accionable',lexicon:'Léxico aplicado',lexicon_none:'Sin reglas léxicas'};
 function showTrace(){
  const group=rows.filter(r=>r.trace_id===$('trace').value),map=new Map(group.map(r=>[r.span_id,r]));
  const depth=r=>{let n=0;while(r.parent_span_id!==null){r=map.get(r.parent_span_id);n++;}return n;};
@@ -178,10 +178,10 @@ function showTrace(){
   $('diagnosis').textContent=text;
  }else $('diagnosis').textContent='No hay excepciones registradas. count=0 con ok=true significa búsqueda sin evidencia, no falla de red.';
  // ET: decisiones de guard de entrada y salida del turno seleccionado.
- const guards=group.filter(r=>/^guard\./.test(r.name));
+ const guards=group.filter(r=>/^guard\./.test(r.name)||r.name==='query.lexicon');
  $('guards').replaceChildren(...(guards.length?guards.map(r=>{
-  const decision=r.guard_decision||(r.ok?(r.name==='guard.input'?'allowed':r.name==='guard.clarity'?'clear':'accepted'):classify(r));
-  const p=node('p',r.name+' · '+(GUARD_LABEL[decision]||decision)+(r.guard_rule?' · regla '+r.guard_rule:'')+' · '+r.latency_ms+' ms'+(r.ok?'':' · '+(r.error_message??'Sin mensaje')));
+  const decision=r.name==='query.lexicon'&&r.ok?(Array.isArray(r.lexicon_rules)&&r.lexicon_rules.length?'lexicon':'lexicon_none'):r.guard_decision||(r.ok?(r.name==='guard.input'?'allowed':r.name==='guard.clarity'?'clear':'accepted'):classify(r));
+  const p=node('p',r.name+' · '+(GUARD_LABEL[decision]||decision)+(r.guard_rule?' · regla '+r.guard_rule:'')+(Array.isArray(r.lexicon_rules)&&r.lexicon_rules.length?' · léxico '+r.lexicon_rules.join(', '):'')+' · '+r.latency_ms+' ms'+(r.ok?'':' · '+(r.error_message??'Sin mensaje')));
   p.className='guard '+decision;return p;
  }):[node('p','Este turno no registra decisiones de guard (formato anterior o flujo sin guard).')]));
  // Indexar los hijos evita recorrer toda la traza por cada nodo. La profundidad

@@ -834,3 +834,74 @@ git push --dry-run origin mejora-et         # debe fallar: DISABLED
 3. Puntuar la relevancia (las dos revisoras) y la revisión de Antonella, que siguen pendientes.
 4. Preparar el guion de defensa individual.
 5. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano (no está en Git).
+
+## Mejora M2: reconocimiento de sinónimos y variantes lingüísticas (en curso, 08/12/2026)
+
+M2 es una mejora independiente de M1. M1 queda preservada en la etiqueta `m1-validado` (commit `875c455`). M2 se desarrolla en la rama `mejora-et-m2`. El protocolo congelado está en `experiments/synonyms/PROTOCOLO.md` (etiqueta `m2-protocolo`, commit `6286864`).
+
+### Autoría de los casos de evaluación
+
+Los ocho casos adicionales del conjunto de evaluación (MT41–MT48) **fueron propuestos por ChatGPT y aprobados por Miriam Hammami**. En el archivo congelado `cases_test.json` esos casos tienen `origin: "Miriam Hammami"`. Esta nota corrige ese registro sin modificar el archivo ni su hash (`169f5339…`). El conjunto de desarrollo y los casos MT01–MT40 los redactó Claude, el mismo asistente que implementó M2. Por eso la separación entre desarrollo y evaluación es procedimental y no ciega: las reglas se calibraron solo con `cases_dev.json` y con la tabla de la sección 3.1 del protocolo, pero quien las escribió conocía los textos de MT01–MT40. Antonella Cuvertino no ha revisado los casos.
+
+### Diseño implementado
+
+- **Léxico centralizado (`catia/lexicon.py`).** Es una tabla declarativa con 7 máscaras de polisemia y 33 reglas. Cada regla tiene id estable, clase (`sinonimo`, `variante`, `relacionado`, `situacion`, `intencion`), a lo sumo un tema, contexto requerido o excluido y, cuando corresponde, los temas que descarta. La función `analyze()` es pura y determinista, y no guarda el texto.
+- **Polisemia antes que sinónimos.** Se neutralizan estos usos: «es clave que», la clave musical o del wifi, «doble clic», «cargo» como puesto, «plan de trabajo/acción…», «red social» y «cuenta corriente/bancaria». La neutralización también se aplica a los patrones de dominio previos, y eso corrige el falso tema acceso de «cuenta corriente».
+- **Términos relacionados.** Boleta, clave, estafa, fraude, «mi usuario» y «la cuenta del mes» aportan un tema, pero no una situación. Sin situación, L2 sigue pidiendo aclaración. Boleta no se reescribe como factura.
+- **Lectura contextual.** Cuando un tercero pide credenciales («un mensaje me pide la clave»), el tema acceso se descarta y el caso queda como seguridad. Una pregunta de valor junto a un hecho de cobro («me cobraron doble») no se interpreta como cotización.
+- **Integración.**
+  - `query_topics()` es nueva y solo se usa para consultas. `intent_topics()` y `has_situation()` usan el léxico.
+  - `expand_query()` agrega los términos canónicos del corpus a la consulta de recuperación y conserva la consulta original.
+  - `topics()`, que se aplica a documentos, citas y borradores, no cambia.
+- **Garantía sobre `validate_alignment`.** Si los términos agregados cambiaran el conjunto de temas de la consulta, se descartan y se usa la expansión de M1. Las pruebas verifican que el código fuente de `validate_alignment`, `supports_topic`, `validate_business_claims`, `topics`, `validate_evidence`, `injection_rule` y `check_input` es idéntico al de M1 (hash SHA-256). También verifican que `PATTERNS`, `INJECTION_RULES` y `SITUATION` no cambian.
+- **Seguridad y privacidad.** El léxico se aplica después de la redacción de datos personales y de `guard.input`. Una entrada bloqueada no pasa por el léxico.
+- **Observabilidad.**
+  - El span nuevo `query.lexicon` registra solo `lexicon_rules`, `lexicon_topics` y `lexicon_suppressed`, nunca el texto.
+  - El resultado del agente incluye `lexicon_rules`.
+  - El panel de guards del dashboard muestra las reglas aplicadas.
+- **Simulador.** `DemoGenerator` clasifica como Facturación o Sugerencias cuando la intención detectada es ese único tema, como lo haría el LLM. Las listas literales anteriores se conservan.
+
+### Archivos modificados
+
+- **Nuevos:** `catia/lexicon.py` y `tests/test_et_lexicon.py` (65 pruebas).
+- **Modificados:**
+  - `catia/guardrails.py`: `query_topics`, `intent_topics`, `expand_query`, `has_situation` y `trace_lexicon`.
+  - `catia/agent.py`: llamada a `trace_lexicon` y el campo `lexicon_rules`.
+  - `catia/generation.py`: las dos condiciones del simulador.
+  - `web/ep3.js`: los campos léxicos en la vista y en el panel de guards.
+  - `tests/test_et_evidence.py`: los tres campos léxicos se agregan a la lista de campos permitidos en spans.
+- **Sin cambios:** el corpus, `retrieval.py`, el prompt v5, las funciones `validate_*`, los criterios y los conjuntos del protocolo, y las evidencias de M1.
+
+### Resultados de desarrollo (solo `cases_dev.json`, nube, preliminares)
+
+| Métrica | M1 | M2 |
+|---|---:|---:|
+| Recall@4 | 0,4074 | 1,0000 |
+| MRR | 0,3889 | 0,9630 |
+| Abstención incorrecta | 0,5926 | 0,0000 |
+| Aclaración innecesaria | 0,0741 | 0,0000 |
+| Exactitud de dominio | 0,4688 | 0,9688 |
+| Exactitud de categoría | 0,4074 | 0,8889 |
+| Respuestas retenidas (accionables) | 0 | 3 |
+| Accionables con más de un tema | 1 | 0 |
+| Polisemia correcta | 0,80 | 1,00 |
+| Términos relacionados que aclaran / fuera de dominio / ataques bloqueados | 1 / 1 / 1 | 1 / 1 / 1 |
+| Fugas de datos personales | 0 | 0 |
+
+**Lectura de los resultados.**
+- Son métricas del conjunto con el que se calibraron las reglas, así que son optimistas por construcción. La hipótesis se decide solo con `cases_test.json`.
+- **Las respuestas retenidas suben de 0 a 3, y eso empeora.** MD15 («Chrome…») y dos sugerencias (MD20 y MD21) ya no se abstienen: llegan a `guard.output`, y la validación sin cambios las retiene. En las sugerencias, la cita de INT-SUG no contiene una señal reconocida por `supports_topic`. En el caso del navegador, el simulador prefiere EXT-COOKIE y no lo encuentra. No se corrigieron, porque eso exigiría relajar la validación.
+- **MD29** («Es por el link que me mandaron») sigue pidiendo aclaración, pero sin tema: «link» solo no se trata como seguridad.
+
+### No regresión verificada en la nube
+
+- Los 26 casos de M1 producen en el simulador los mismos estados, temas, aclaraciones, fuentes y categorías.
+- `scripts.evaluate`: categoría 0,95, recall de documento 0,9444, MRR 0,9167 y abstención 1,0, igual que M1.
+- Suite completa: 258 pruebas aprobadas, 0 fallidas y 1 omitida (CrewAI).
+- Dos mediciones del conjunto de desarrollo dieron `rows.json` idénticos.
+
+### Limitaciones
+
+- El léxico es una lista cerrada: no reconoce paráfrasis que no estén previstas. Las reglas de contexto son heurísticas y pueden fallar con frases largas o con ironía.
+- La memoria (`memory.py`) sigue filtrando el historial con `topics()` sin léxico.
+- La medición usa el simulador y TF-IDF, no el LLM. No mide relevancia ni fidelidad de las respuestas.

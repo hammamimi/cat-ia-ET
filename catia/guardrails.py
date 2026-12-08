@@ -1,6 +1,7 @@
 """Controles de dominio auditables; son heurísticas, no un juez semántico universal."""
 import re
 import unicodedata
+from . import lexicon
 from .telemetry import annotate, traced
 
 
@@ -88,10 +89,28 @@ def check_input(text):
     annotate(guard_decision='allowed', guard_rule=None)
 
 
+# ET · M2: reglas de cobro cuya presencia impide leer una pregunta de valor como cotización.
+_BILLING_FACT = {'fac_cobro_duplicado', 'fac_descuento_cargo'}
+
+
+def query_topics(text):
+    """ET · M2: temas de una CONSULTA (no de un documento ni de un borrador).
+
+    Aplica los patrones de dominio sobre el texto con los usos polisémicos enmascarados y
+    suma los temas del léxico controlado (catia.lexicon). topics() no cambia: se sigue
+    usando para documentos, citas y borradores en guard.output.
+    """
+    analysis = lexicon.analyze(text)
+    found = {name for name, pattern in PATTERNS.items() if re.search(pattern, analysis.masked)}
+    return (found | analysis.topics) - analysis.suppressed
+
+
 def intent_topics(text):
     """Prioriza una solicitud explícita de compra/cotización sobre el producto mencionado."""
-    found = topics(text)
-    if re.search(r'\b(cotiz\w*|quiero contratar|precio para contratar|cuanto cuesta)\b', normalize(text)):
+    found = query_topics(text)
+    analysis = lexicon.analyze(text)
+    explicit = re.search(r'\b(cotiz\w*|quiero contratar|precio para contratar|cuanto cuesta)\b', normalize(text))
+    if explicit or (analysis.commercial_intent and not _BILLING_FACT.intersection(analysis.rules)):
         return {'commercial'}
     return found
 
@@ -106,6 +125,21 @@ def topics(text):
 
 
 def expand_query(text):
+    """Expansión acotada (M1) más términos canónicos del léxico controlado (M2).
+
+    Garantía M2: la consulta expandida conserva exactamente los temas de la original. Si los
+    términos del léxico cambiaran ese conjunto (y con él validate_alignment, que recibe esta
+    consulta), se descartan y se usa solo la expansión M1.
+    """
+    base = _expand_query_m1(text)
+    extra = [t for t in lexicon.analyze(text).terms if t.lower() not in normalize(base).split()]
+    if not extra:
+        return base
+    candidate = base + ' ' + ' '.join(extra)
+    return candidate if intent_topics(candidate) == intent_topics(text) else base
+
+
+def _expand_query_m1(text):
     """Expansión léxica acotada: no se presenta como embeddings ni comprensión general."""
     normalized = normalize(text)
     if intent_topics(text) == {'commercial'}:
@@ -193,8 +227,23 @@ TOPIC_LABELS = {'billing': 'facturación o cobros', 'vpn': 'la VPN', 'browser': 
 
 
 def has_situation(text):
-    """True si el texto describe un síntoma, una solicitud o una pregunta concreta."""
-    return bool(SITUATION.search(normalize(text)))
+    """True si el texto describe un síntoma, una solicitud o una pregunta concreta.
+
+    ET · M2: también cuentan las situaciones coloquiales del léxico («no me agarra», «se cae»,
+    «me tira error»). Un término relacionado solo (boleta, clave) no es una situación.
+    """
+    analysis = lexicon.analyze(text)
+    canonical = ' '.join((normalize(text),) + analysis.canonical)
+    return bool(SITUATION.search(canonical)) or analysis.situation
+
+
+@traced('query.lexicon')
+def trace_lexicon(clean):
+    """ET · M2: registra en la traza los ids de máscaras y reglas aplicadas, nunca el texto."""
+    analysis = lexicon.analyze(clean)
+    annotate(lexicon_rules=list(analysis.ids), lexicon_topics=sorted(analysis.topics),
+             lexicon_suppressed=sorted(analysis.suppressed))
+    return list(analysis.ids)
 
 
 def pending_clarification(previous):
