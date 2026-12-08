@@ -5,3 +5,4 @@ body{margin:0;background:#f5f7f4;color:#173f32;font:16px system-ui}header{backgr
 .guard.blocked{border-left-color:#b3591b}
 .guard.retained{border-left-color:#b08a1b}
 .content-preview{background:#fff8e6;border-left:3px solid #b08a1b;padding:8px}
+.guard.clarify{border-left-color:#3d6fb6}.guard.clear{border-left-color:#4f8a5b}

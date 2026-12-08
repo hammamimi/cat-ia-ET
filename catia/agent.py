@@ -163,7 +163,8 @@ class ConversationAgent(Agent):
 
         started = time.perf_counter()
         clean = redact(ticket.text)
-        from .guardrails import EvidenceMismatch, UnsafeInstruction, check_input, expand_query, select_context
+        from .guardrails import (EvidenceMismatch, UnsafeInstruction, assess_clarity, check_input,
+                                 clarification_message, expand_query, select_context)
         # ET: guard.input se evalúa antes de leer memoria o construir la consulta, para que
         # el texto hostil no se combine con antecedentes ni se expanda hacia la búsqueda.
         blocked = None
@@ -183,6 +184,11 @@ class ConversationAgent(Agent):
             # Hasta tres antecedentes conservan el referente cuando los últimos mensajes
             # son continuaciones genéricas («¿qué hago?») dentro del mismo tema.
             query = expand_query((" ".join(prior_queries) + " " + clean).strip())[:6000]
+        # ET · L2: con un tema pero sin situación descrita, o con un referente contrastivo
+        # entre varios temas, se pide aclaración antes de planificar, buscar o generar.
+        clarity = None
+        if not blocked:
+            clarity = assess_clarity(clean, previous if ticket.use_context else {'turns': []}, memory, self.memory.window)
         state = ToolContext(ticket, clean, query, memory, self.retriever, self.generator)
         state.store, state.session_id = self.memory, sid
         # Si cambia el tema no buscamos registros anteriores para esta consulta:
@@ -195,7 +201,10 @@ class ConversationAgent(Agent):
             if blocked:
                 # Se relanza para reutilizar la traducción a security_blocked de abajo.
                 raise blocked
-            engine = run_crew(state) if requested == "crew" else run_react(state)
+            if clarity:
+                engine = "clarification"
+            else:
+                engine = run_crew(state) if requested == "crew" else run_react(state)
             if state.decision is None:
                 status = "insufficient_context"
         except Exception as exc:
@@ -233,6 +242,9 @@ class ConversationAgent(Agent):
                 justification="Abstención: contexto insuficiente o ejecución no validada.")
             if status == 'insufficient_context':
                 state.decision.suggested_reply = 'Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.'
+                if clarity:
+                    state.decision.suggested_reply = clarification_message(clarity)
+                    state.decision.justification = 'Aclaración solicitada antes de buscar o generar: ' + clarity['rule'] + '.'
             elif status in {'security_blocked', 'generation_truncated'}:
                 state.decision.suggested_reply = warning['message']
         state.decision.needs_review = True
@@ -252,6 +264,8 @@ class ConversationAgent(Agent):
             "requested_provider": self.generator.name, "fallback_used": fallback, "warning": warning,
             "orchestration": {"requested": requested, "executed": engine}, "tool_events": state.events,
             "context_control": context_control,
+            # ET · L2: motivo de la aclaración (regla y temas); None si la consulta era accionable.
+            "clarification": clarity,
             "memory": {"previous_turns": previous["turn_count"], "turn_count": saved["turn_count"],
                        "window_size": self.memory.window, "retained_turns": len(saved["turns"]),
                        "summary": saved["summary"], "used": bool(memory and previous["turn_count"]),

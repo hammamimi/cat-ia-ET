@@ -128,3 +128,15 @@ elements['show-content'].checked=false;
 context.load(reviewDemo);
 assert(elements.metrics.textContent.includes('p95 ms sin bloqueos'));
 console.log('ET · input/output saneados bajo demanda y p95 sin bloqueos: OK');
+
+// ET · L2: la decisión de aclaración se muestra como decisión de guard, sin contar como error.
+const clarityFile=[
+  {schema_version:1,trace_id:'cl',span_id:'root',parent_span_id:null,name:'turn',scenario:'x',started_at:'2026-12-08T00:00:00Z',latency_ms:3,tokens_in:null,tokens_out:null,ok:true,error_type:null,error_message:null,status:'insufficient_context'},
+  {schema_version:1,trace_id:'cl',span_id:'gi',parent_span_id:'root',name:'guard.input',scenario:'x',started_at:'2026-12-08T00:00:00Z',latency_ms:1,tokens_in:null,tokens_out:null,ok:true,error_type:null,error_message:null,guard_decision:'allowed',guard_rule:null},
+  {schema_version:1,trace_id:'cl',span_id:'gc',parent_span_id:'root',name:'guard.clarity',scenario:'x',started_at:'2026-12-08T00:00:00Z',latency_ms:1,tokens_in:null,tokens_out:null,ok:true,error_type:null,error_message:null,guard_decision:'clarify',guard_rule:'servicio_sin_situacion',clarity_topics:['vpn']},
+].map(JSON.stringify).join('\n');
+context.load(clarityFile);
+assert(elements.guards.textContent.includes('guard.clarity · Aclaración solicitada · regla servicio_sin_situacion'));
+assert(elements.metrics.textContent.includes('Trazas con error técnico0.0%'));
+assert(elements.tree.textContent.includes('"clarity_topics"'));
+console.log('ET · L2: decisión de aclaración visible en el dashboard: OK');

@@ -127,7 +127,10 @@ def select_context(clean, previous, memory, enabled):
     if not enabled:
         return {}, {'action': 'disabled', 'topic_change': False, 'topics': sorted(current)}
     recent = [t for t in previous['turns'] if t.get('status') != 'security_blocked' and not has_injection(t['user'])]
-    if not current and not is_followup(clean):
+    # ET · L2: si el turno anterior pidió aclaración sobre un tema y ahora llega la situación
+    # sin repetir el servicio («No conecta desde ayer»), ese antecedente es inequívoco.
+    answers_pending = bool(not current and pending_clarification(previous) and has_situation(clean))
+    if not current and not is_followup(clean) and not answers_pending:
         return {}, {'action':'no_reference', 'topic_change':False, 'topics':[]}
     # Buscar desde el final evita usar como tema activo la primera consulta del hilo.
     # Una frase genérica como «¿qué hago?» puede continuar el último tema reconocido.
@@ -154,6 +157,92 @@ def select_context(clean, previous, memory, enabled):
         context['summary'] = ''
     return context, {'action': 'recent_topic_context', 'topic_change': False, 'topics': sorted(target)}
 
+
+
+# ET · L2 (protocolo v1.1): aclaración de consultas con información parcial.
+# Criterio general, no por caso: un ticket es accionable cuando, además de un tema de
+# soporte, describe una situación (síntoma, solicitud o pregunta concreta). Nombrar un
+# servicio («la VPN», «mi factura») o un problema genérico («un problema», «ayuda») no basta.
+SITUATION = re.compile(
+    # Negación de una función o capacidad: «no conecta», «no me deja», «no puedo».
+    r'\bno\s+(?:me\s+|se\s+|lo\s+|la\s+|les?\s+)?(?:puedo|pude|podemos|logro|conecta\w*|funciona\w*|carga\w*|abre\w*|inicia\w*'
+    r'|deja\w*|aparece\w*|llega\w*|reconoce\w*|responde\w*|permite\w*|acepta\w*|recib\w*|recuerdo|anda|sirve|entra\w*|muestra\w*)\b'
+    # Síntomas, estados anómalos y hechos reportables.
+    r'|\b(?:error\w*|falla\w*|fallo|caid[oa]s?|se cayo|lent[oa]s?|lentitud|bloquead\w*|duplicad\w*|doble|dos (?:veces|cargos|cobros)'
+    r'|incorrect\w*|equivocad\w*|sospechos\w*|phishing|malware|suplant\w*|robo|robar|vencid\w*|rechazad\w*|expir\w*|olvid\w*'
+    r'|perd\w*|intermitent\w*|desconect\w*|se corta|demora\w*|tarda\w*|cobraron|reembolso|devolucion|no corresponde'
+    r'|incidente\w*|parece)\b'
+    # Ausencia de un servicio: «estamos sin VPN», «quedé sin acceso».
+    r'|\b(?:esta|estan|estamos|estoy|quede|quedamos|quedo|seguimos|sigo)\s+sin\b'
+    # Un tercero pide datos personales: «un correo solicita mi contraseña».
+    r'|\b(?:solicita|solicitan|pide|piden|exige|exigen)\s+(?:mi|mis|tu|tus|su|sus)\b'
+    # Propuesta con contenido: «mi sugerencia es permitir…», «la idea sería incorporar…».
+    r'|\b(?:sugerencia|propuesta|idea|mejora)\s+(?:es|seria)\s+\w+(?:ar|er|ir)\b'
+    # Pregunta con contenido: «¿cómo reviso…?», «¿cuánto cuesta…?».
+    r'|\b(?:como|cuanto|cuando|donde|por que)\s+\w{3,}'
+    # Solicitud explícita con objeto; «necesito ayuda» sola no describe la situación.
+    r'|\b(?:quiero|quisiera|necesito|solicito|requiero|deseo|me gustaria|sugiero|propongo|pido)\s+(?:(?:el|la|los|las|un|una|unos|unas|mi|mis)\s+)?'
+    r'(?!ayuda\b|que me ayuden\b|apoyo\b|algo\b)\w{3,}'
+    # Acciones de gestión concretas.
+    r'|\b(?:cotiz\w*|precio\w*|cobertura|contratar|cancelar|anular|cambiar|actualizar|recuperar|restablecer|agregar|configurar|instalar|revis\w*)\b')
+# Referentes que apuntan a algo distinto del tema activo; con varios temas son indeterminados.
+CONTRASTIVE = re.compile(r'\b(?:lo otro|el otro|la otra|los otros|lo anterior|lo de antes|aquello|lo demas)\b')
+TOPIC_LABELS = {'billing': 'facturación o cobros', 'vpn': 'la VPN', 'browser': 'el navegador (Firefox)',
+                'access': 'el acceso a tu cuenta', 'security': 'un posible incidente de seguridad',
+                'commercial': 'una consulta comercial', 'suggestion': 'una sugerencia'}
+
+
+def has_situation(text):
+    """True si el texto describe un síntoma, una solicitud o una pregunta concreta."""
+    return bool(SITUATION.search(normalize(text)))
+
+
+def pending_clarification(previous):
+    """Temas del último turno si quedó pidiendo aclaración (sin borrador) y nombraba un tema."""
+    turns = [t for t in previous.get('turns', []) if t.get('status') != 'security_blocked']
+    if turns and turns[-1].get('status') == 'insufficient_context':
+        return intent_topics(turns[-1]['user'])
+    return set()
+
+
+@traced('guard.clarity')
+def assess_clarity(clean, previous, context, window=3):
+    """L2: decide si pedir aclaración antes de buscar o generar. No usa el LLM.
+
+    Devuelve None si la consulta es accionable, o un dict con la regla y los temas.
+    Solo registra en el span la decisión, la regla y los temas, nunca el texto.
+    """
+    current = intent_topics(clean)
+    recent = [t for t in previous.get('turns', []) if t.get('status') != 'security_blocked'][-window:]
+    if not current and CONTRASTIVE.search(normalize(clean)):
+        seen = []
+        for turn in recent:
+            found = intent_topics(turn['user'])
+            if found and found not in seen:
+                seen.append(found)
+        if len(seen) >= 2:
+            names = sorted(set().union(*seen))
+            annotate(guard_decision='clarify', guard_rule='referente_ambiguo', clarity_topics=names)
+            return {'rule': 'referente_ambiguo', 'topics': names}
+    if current:
+        # El antecedente retenido del mismo tema puede aportar la situación («¿y lo de la VPN?»
+        # después de «la VPN no conecta» es una continuación válida, no una consulta parcial).
+        evidence = ' '.join(context.get('recent_user_messages', []) + [clean])
+        if not has_situation(evidence):
+            annotate(guard_decision='clarify', guard_rule='servicio_sin_situacion', clarity_topics=sorted(current))
+            return {'rule': 'servicio_sin_situacion', 'topics': sorted(current)}
+    annotate(guard_decision='clear', guard_rule=None, clarity_topics=sorted(current))
+    return None
+
+
+def clarification_message(result):
+    """Pregunta pertinente sin repetir texto del usuario (solo nombres de temas)."""
+    labels = [TOPIC_LABELS.get(t, t) for t in result['topics']]
+    if result['rule'] == 'referente_ambiguo':
+        return ('Antes de continuar, confirma a qué tema te refieres: ' + ' o '.join(labels) +
+                '. Indica también qué ocurre ahora con ese tema.')
+    return ('Mencionas ' + ' y '.join(labels) + ', pero no qué ocurre. Describe el síntoma o lo que necesitas '
+            '(por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).')
 
 class EvidenceMismatch(ValueError):
     """Salida con citas auténticas pero señales de desalineación con el caso."""
