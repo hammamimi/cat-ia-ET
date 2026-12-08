@@ -294,3 +294,11 @@ El detalle de cambios, justificación y validación está en [docs/mejora.md](me
 - **Requisitos del examen transversal** (comunicados en clases; sin pauta escrita): cobertura y brechas en [mejora.md](mejora.md#requisitos-del-examen-transversal-cobertura-07122026).
 - **Brechas documentales:** falta `docs/datos_personales.md`, el README no tiene una sección ET y falta el guion de defensa ET.
 - **Pendientes del experimento:** L0/L1, M1 y conclusiones.
+
+## 14. Líneas base y L2 (08/12/2026)
+
+- **L0 y L1 reales** (Ollama 0.33.3, `qwen2.5:1.5b`): condiciones idénticas, 0 errores técnicos. Resultado idéntico en los 26 casos: parciales 1/8, sin señal 8/8, controles 7/10, 0 % de aclaraciones innecesarias. Mediana 27,9 s en L0 y 22,7 s en L1; la diferencia no se atribuye al código por el posible efecto de orden.
+- **Desviación:** ejecutadas sin la revisión independiente de Antonella.
+- **L2 implementada** (sin evaluación real todavía). Agrega la aclaración por servicio sin situación y por referente contrastivo ambiguo, y la continuidad tras una aclaración. 193 pruebas aprobadas en el entorno auxiliar.
+- **Fuera de L2:** los `evidence_mismatch` de C03, C06 y C07 se mantienen sin corregir.
+- Detalle en [mejora.md](mejora.md#mejora-l2-aclaración-de-consultas-con-información-parcial-08122026).

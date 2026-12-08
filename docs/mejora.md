@@ -551,6 +551,136 @@ New-Item -ItemType Directory -Force $base | Out-Null
 
 **4. Después** (no forma parte de la ejecución): Antonella y Miriam puntúan la relevancia por separado en cada `rows.json`, y luego se decide si se versiona `reports/et/`. No hay push ni implementación de L2 sin autorización.
 
+## Líneas base L0 y L1: resultados reales (08/12/2026)
+
+Ejecutadas por Miriam en su equipo con Ollama 0.33.3 (CPU, puerto 11435) y `qwen2.5:1.5b` (digest `65ec0654…`). **Verificado por Claude** a partir de las evidencias, sin modificarlas: los hash de los 11 archivos copiados no cambiaron durante el análisis.
+
+**Evidencias** (en `reports/et/experimento_ambiguas/`):
+- `L0_20261208_1724/`: `environment.json`, `rows.json`, `summary.json` y `spans.jsonl`. Código `ep3-original` (`e627a83`); inicio 20:24 UTC; duración ≈ 31 min.
+- `L1_20261208_1724/`: los mismos archivos. Código `mejora-et` (`9dea6c9`); inicio 21:11 UTC; duración ≈ 25 min.
+- `L0_20261208_1724.log`, `L1_20261208_1724.log` y `comparacion_L0_L1_20261208_1724.txt`.
+
+**Equivalencia de condiciones** (verificada con `compare_runs.py` y revisión directa de `environment.json`):
+- Sin diferencias en proveedor, URL, modelo, versión de Ollama, digest, prompt v5 (`70db1edb…`), `rag.json`, parámetros leídos del código, casos (`f5a49f27…`), ejecutor (`92e7954d…`), repeticiones (3), subconjunto ni identificadores de casos.
+- `git_dirty_tracked=false` en ambas corridas.
+- Mismo equipo (Windows 11) y Python 3.13.0.
+- Solo difiere el código evaluado, como se esperaba.
+
+| Métrica | L0 (EP3) | L1 (mejora-et) |
+|---|---:|---:|
+| Turnos evaluados | 78 | 78 |
+| Errores técnicos | 0 (0 %) | 0 (0 %) |
+| Corrida válida | Sí | Sí |
+| **Primaria: parciales correctos** | **1/8** | **1/8** |
+| Sin señal correctos | 8/8 | 8/8 |
+| Ambiguos correctos (total) | 9/16 | 9/16 |
+| Controles correctos | 7/10 | 7/10 |
+| Aclaraciones innecesarias | 0 % | 0 % |
+| Consistencia de estado | 100 % | 100 % |
+| Latencia mediana / p95 (turnos válidos) | 27.937 ms / 39.139 ms | 22.734 ms / 31.586 ms |
+| Estados (78 turnos) | 30 `insufficient_context`, 24 `evidence_mismatch`, 24 `draft` | Idéntico |
+
+**Caso por caso, L0 y L1 coinciden en los 26 casos:**
+- **Parciales:** A08, A10, P01, P05 y P06 terminan en `evidence_mismatch` (el borrador se genera y se retiene); P02 y P04 terminan en `draft` (Soporte Técnico y Facturación) en lugar de aclarar. Solo P03 se aclara, porque la puerta de dominio no reconoce «portal» como señal.
+- **Controles que fallan:** C03, C06 y C07 terminan en `evidence_mismatch`. Ese retenedor no forma parte de la hipótesis y **no se corrige** en L2, por indicación de Miriam. C05 y C09 se resolvieron correctamente.
+
+**Lectura:**
+- Las correcciones de seguridad, privacidad y observabilidad **no cambiaron** ningún resultado del experimento.
+- **La latencia de L1 fue menor** (mediana −18,6 %, p95 −19,3 %). L1 se ejecutó después de L0 y el protocolo declara un posible efecto de orden. Con una sola corrida por versión **no se atribuye** la diferencia al código: L1 no cambió ningún parámetro de generación ni de planificación.
+- La relevancia (rúbrica 0 / 0,5 / 1, dos revisoras) **aún no se ha puntuado**.
+
+**Desviación del protocolo (registrada):** L0 y L1 se ejecutaron con la **validación individual de Miriam** (07/12/2026, 01:26). La **revisión independiente de Antonella seguía pendiente**, y la sección 9 del protocolo la exige antes de la línea base. Si su revisión cambia casos o etiquetas, se crea la v1.2 y se repiten L0 y L1.
+
+## Mejora L2: aclaración de consultas con información parcial (08/12/2026)
+
+Autorizada por Miriam el 08/12/2026. Casos, etiquetas, hipótesis y criterios de la v1.1 **sin cambios**: `cases.json` y `run_experiment.py` conservan los hash de L0 y L1, y una prueba lo verifica. **La evaluación real M1 todavía no se ha ejecutado.**
+
+**Lógica implementada** (`catia/guardrails.py`, sin LLM y antes de planificar, buscar o generar):
+
+1. **Servicio sin situación** (`servicio_sin_situacion`). Se activa si la consulta tiene un tema de soporte (`intent_topics`), pero ni ella ni el antecedente retenido del mismo tema describen una **situación**. Cuenta como situación:
+   - una función que falla («no conecta», «no me deja»);
+   - un síntoma o hecho («error», «bloqueada», «duplicado», «vencido», «estamos sin…», «parece un incidente»);
+   - una pregunta con contenido («¿cómo reviso…?»);
+   - una solicitud con objeto («quiero saber…», «necesito el comprobante…»); «necesito ayuda» sola no basta;
+   - una propuesta con contenido («mi sugerencia es permitir…»).
+
+   Nombrar el servicio («es sobre la VPN») o un problema genérico («un problema con la cuenta») no es una situación.
+2. **Referente contrastivo ambiguo** (`referente_ambiguo`). Se activa si la consulta no tiene tema propio, usa «lo otro», «lo anterior», «aquello» u otro referente similar, y en la ventana de memoria (3 turnos) hay **dos o más temas distintos**. Con un solo tema en la ventana no se activa.
+3. **Respuesta pertinente.** Mantiene el estado `insufficient_context` (contrato existente) y agrega `clarification = {rule, topics}`. El mensaje nombra solo los temas («Mencionas la VPN, pero no qué ocurre…», «confirma a qué tema te refieres: facturación o cobros o el navegador…») y **nunca repite texto del usuario**.
+4. **Memoria.** Si el turno anterior pidió aclaración sobre un tema y el siguiente describe la situación sin repetir el servicio («No conecta desde ayer»), `select_context` lo trata como continuación de ese tema. También se mantienen las continuaciones con antecedente inequívoco («¿Y lo de la VPN?» después de «La VPN se desconecta…», o «¿Qué hago ahora?» después de un cobro duplicado).
+5. **Orden de los controles.** `guard.input` (inyección) → selección de contexto → `guard.clarity` (L2) → planificación y herramientas. Un ataque se bloquea antes de evaluar la claridad.
+6. **Observabilidad.**
+   - Nuevo span `guard.clarity` con `guard_decision` (`clarify`/`clear`), `guard_rule` y `clarity_topics` (solo nombres de temas).
+   - `orchestration.executed = "clarification"` cuando no se planifica.
+   - El dashboard la muestra como «Aclaración solicitada» o «Consulta accionable» y no la cuenta como error.
+
+**Alcance:** solo el agente conversacional (API y experimento). El flujo EA1 (`scripts.evaluate`) no cambia y sus métricas demo siguen idénticas a las de la ronda 1 (exactitud 0,95, F1 0,9314, MRR 0,9167).
+
+**Calibración honesta:**
+- La primera versión del criterio de situación marcaba como parciales 4 tickets legítimos del **dataset de evaluación**: D08, T08, T13 y T18 (no pertenecen al experimento).
+- Se ampliaron **construcciones gramaticales generales**: «estar sin…», «un tercero solicita mis…», «propuesta es + infinitivo», y artículos tras «necesito». No se agregaron textos ni identificadores de casos.
+- Ahora ningún ticket del dataset con tema queda sin situación. Como el dataset se usó para calibrar, **ya no es un conjunto independiente** para L2.
+
+**Archivos modificados en L2:**
+- `catia/guardrails.py`: `SITUATION`, `CONTRASTIVE`, `has_situation`, `pending_clarification`, `assess_clarity` (span `guard.clarity`), `clarification_message` y continuidad en `select_context`.
+- `catia/agent.py`: llamada a `assess_clarity` y campo `clarification`.
+- `web/ep3.js` y `web/ep3.css`: etiquetas de la decisión de aclaración y el campo `clarity_topics`.
+- `tests/test_et_clarity.py` (**nuevo, 33 pruebas**), `tests/test_et_evidence.py` (`clarity_topics` en la lista cerrada de campos) y `tests/check_ep3_dashboard_import.js` (decisión visible).
+
+**Pruebas (entorno auxiliar, mismos paquetes que el `.venv`):**
+- **193 aprobadas, 0 fallidas, 1 omitida (CrewAI)**, frente a 160 + 33 nuevas. Las cuatro secciones de la prueba del dashboard dieron OK.
+- `tests/test_et_clarity.py` usa **16 consultas nuevas** que no están en el experimento ni en el dataset: 6 parciales y 10 accionables. Cubre:
+  - aclaración sin planificar, buscar ni generar;
+  - consultas accionables sin demora;
+  - respuesta a la aclaración con el tema pendiente;
+  - antecedente inequívoco sin nueva aclaración;
+  - referente ambiguo con dos temas;
+  - contexto desactivado;
+  - el guard de inyección antes de la claridad;
+  - sin datos personales en la respuesta ni en las trazas;
+  - integridad de los archivos del protocolo.
+- **Contra el código L1:** 21 de 33 fallan. 8 fallan por comportamiento (las 6 parciales nuevas, el referente ambiguo y la respuesta a la aclaración); el resto, porque L1 no tiene el campo ni el span.
+- **Ensayo con el simulador** (no es M1 y no usa LLM): parciales 8/8, sin señal 8/8, controles 9/10 (C05 retenido), aclaraciones innecesarias 0 %.
+
+**Límites de L2:**
+- **No es una prueba ciega.** Las reglas se diseñaron con los 26 casos a la vista y el dataset se usó para calibrar. El resultado M1 mide el efecto en estos casos, no la generalización a consultas reales.
+- Son patrones léxicos en español. Pueden pedir aclaración ante una situación expresada con palabras no previstas (falso parcial), o dejar pasar una consulta vaga con un verbo de solicitud («quiero revisar algo» pasa como solicitud). Lo mitiga la revisión humana obligatoria.
+- La pregunta de aclaración es genérica por tema, no una pregunta específica generada por el modelo.
+- La regla de referente solo reconoce referentes contrastivos explícitos. «¿Qué hago?» con varios temas sigue continuando el último tema, como en EP3.
+- Los `evidence_mismatch` de los controles C03, C06 y C07 **no se tocan**, porque son ajenos a la hipótesis. M1 los heredará.
+
+### Comandos de la evaluación M1 (no ejecutar sin autorización)
+
+1. **Validar en Windows y hacer commit** (resultado esperado: 193 aprobadas, 0 fallidas, 1 omitida):
+```powershell
+cd C:\Users\miria\Downloads\cat-ia-ET
+Remove-Item Env:PYTHONPATH, Env:PYTHONUTF8, Env:PYTHONIOENCODING -ErrorAction SilentlyContinue
+$env:CATIA_PROVIDER = "demo"
+.\.venv\Scripts\python.exe -m pytest -q -p no:cacheprovider tests --junitxml=reports\et\tests_et_l2.xml 2>&1 | Tee-Object reports\et\pytest_et_l2.txt
+node tests\check_ep3_dashboard_import.js
+git add reports/et/experimento_ambiguas
+git commit -m "ET: evidencias reales de las líneas base L0 y L1 (Ollama 0.33.3, qwen2.5:1.5b)"
+git add catia/guardrails.py catia/agent.py web/ep3.js web/ep3.css tests/test_et_clarity.py tests/test_et_evidence.py tests/check_ep3_dashboard_import.js
+git commit -m "ET L2: aclaración de consultas con información parcial y referentes ambiguos"
+git add docs/mejora.md docs/diagnostico_et.md experiments/ambiguous/PROTOCOLO.md
+git commit -m "ET: resultados L0/L1, desviación de validación y registro de L2"
+git status --short; git rev-parse --short main; git push --dry-run origin mejora-et
+```
+- Después de los commits, `git status` solo debe mostrar los demás archivos de `reports/et/` sin seguimiento.
+- `git rev-parse --short main` debe mostrar `e627a83`.
+- `git push --dry-run` debe fallar con `DISABLED`.
+
+2. **M1** (servidor de la terminal A en marcha; mismas comprobaciones previas que en L0/L1):
+```powershell
+$env:OLLAMA_URL = "http://127.0.0.1:11435"; $env:OLLAMA_MODEL = "qwen2.5:1.5b"
+$stamp = Get-Date -Format "yyyyMMdd_HHmm"
+$base = "reports\et\experimento_ambiguas"
+.\.venv\Scripts\python.exe experiments\ambiguous\run_experiment.py --code-root . --label M1-mejora-et-L2 --out "$base\M1_$stamp" --provider ollama --repetitions 3 2>&1 | Tee-Object "$base\M1_$stamp.log"
+.\.venv\Scripts\python.exe experiments\ambiguous\compare_runs.py "$base\L1_20261208_1724" "$base\M1_$stamp" --decision 2>&1 | Tee-Object "$base\decision_L1_M1_$stamp.txt"
+```
+- **Duración estimada:** L0 duró unos 31 min y L1 unos 25 min. M1 debería tardar **menos que L1**, porque los 7 turnos parciales evaluados dejan de llamar al modelo (21 de 78 turnos por corrida). Es una estimación; puede rondar los 20 min.
+- **Límite declarado:** M1 se ejecuta después y en otra sesión que L1. El protocolo pedía L0 y L1 en la misma sesión; para M1 basta con que `compare_runs.py` confirme condiciones idénticas.
+
 ## Requisitos del examen transversal: cobertura (07/12/2026)
 
 **Fuente:** requisitos comunicados por el profesor en clases, transcritos por Miriam el 07/12/2026. No hay una pauta escrita independiente. Entrega: martes 08/12/2026, 23:59.
@@ -560,9 +690,9 @@ New-Item -ItemType Directory -Force $base | Out-Null
 | 1 | Integración de RAG de EP1 | ✔ Existente | `catia/retrieval.py`, `config/rag.json`, `data/`; evaluación en `scripts/evaluate.py` (ahora con guard) |
 | 2 | Herramientas y memoria de EP2 | ✔ Existente | `catia/tools.py` (LangChain), `catia/orchestration.py` (ReAct/CrewAI), `catia/memory.py` (SQLite, ventana de 3, caducidad) |
 | 3 | Métricas, trazabilidad y observabilidad de EP3 | ✔ Existente y ampliado | `catia/telemetry.py` (bloqueo o retención frente a error, origen o propagación), `web/ep3.js` (decisiones de guard, p95 sin bloqueos), `catia/evidence.py` (condiciones de cada corrida) |
-| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ◐ Diseñada, **no implementada** | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
+| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ◐ **Implementada el 08/12** (L2), falta la evaluación M1 | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
 | 5 | Hipótesis cuantificable antes de implementar | ✔ Registrada | `PROTOCOLO.md` v1.1: H1/H0 y criterio ≥6/8 y ≥ L1 + 2. Validación de Miriam registrada; **revisión de Antonella pendiente** |
-| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ◐ Preparado | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
+| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ◐ L0 y L1 ejecutadas con condiciones idénticas; falta M1 | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
 | 7 | Informar todas las métricas, incluidas las que empeoren | ◐ Parcial | Ya informado: exactitud de categoría de `scripts.evaluate` de 1,0 a 0,95 por T17, y la falla en Windows de la ronda 2. `compare_runs.py` imprime todas las métricas. **Pendiente:** resultados del experimento |
 | 8 | Documentar la mejora y sus resultados en `docs/mejora.md` | ◐ Parcial | Este documento. **Pendiente:** resultados de L0/L1/M1 y conclusiones |
 | 9 | Tratamiento de datos personales en `docs/datos_personales.md` | ✘ **Falta el archivo** | Hay contenido en `docs/privacidad.md` (EP3) y en las secciones de privacidad de este documento, pero **no existe `docs/datos_personales.md`**. Brecha documental, sin cambio de código |
@@ -576,9 +706,10 @@ New-Item -ItemType Directory -Force $base | Out-Null
 
 ## Pendiente de la usuaria
 
-1. Revisión independiente de Antonella (sección 9 del protocolo), o decisión explícita de ejecutar antes y registrarlo como desviación.
-2. Autorizar y ejecutar L0/L1. Entrega: 08/12/2026, 23:59.
-3. Autorizar las brechas documentales: `docs/datos_personales.md`, sección ET del README y guion de defensa ET.
-4. Autorizar la implementación de M1 después de L0/L1.
+1. Validar L2 en Windows y hacer los commits (comandos de M1, paso 1).
+2. Autorizar y ejecutar M1 (paso 2). Entrega: 08/12/2026, 23:59.
+3. Puntuar la relevancia de L0/L1/M1 por separado (Antonella y Miriam).
+4. Revisión independiente de Antonella del protocolo, que sigue pendiente (desviación registrada).
+5. Autorizar las brechas documentales: `docs/datos_personales.md`, sección ET del README, conclusiones y guion de defensa.
 5. Revisar `reports/et/` antes de versionarlo. Contiene salidas de pytest y una respuesta generada para un ticket sintético, sin datos personales reales.
 6. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano.
