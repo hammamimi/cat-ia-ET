@@ -93,7 +93,9 @@ Para usar el modelo en la app, en `.env` hay que fijar `CATIA_PROVIDER=ollama` y
 
 ### 5. Dashboard de observabilidad (`/ep3`)
 
-- Con «Archivo de spans» se carga `runtime/traces.jsonl` (uso local) o el `spans.jsonl` de un experimento en el repositorio: `reports/et_publico/experimento_ambiguas/<corrida>/spans.jsonl` (M1) o `reports/et_publico/experimento_sinonimos/<corrida>/spans.jsonl` (M2). El archivo se procesa solo en el navegador.
+- **Formatos:** acepta JSONL, un arreglo JSON o un objeto con una lista (`spans`, `records`, `events`…), en formato CAT-IA v1, el del docente o con nombres de campo alternativos. Los registros inválidos se omiten con aviso de **análisis parcial**; las trazas sin raíz o con un padre ausente se marcan **incompletas**; los estados y las duraciones sin unidad declarada no se suponen.
+- **Vistas:** resumen con fórmula y explicación de cada indicador, tabla de errores (origen confirmado o inferido, propagación, bloqueo y retención), filtros de trazas, resumen descriptivo de la traza y recorrido temporal.
+- Con «Archivo de trazas» se carga `runtime/traces.jsonl` (uso local) o el `spans.jsonl` de un experimento en el repositorio: `reports/et_publico/experimento_ambiguas/<corrida>/spans.jsonl` (M1) o `reports/et_publico/experimento_sinonimos/<corrida>/spans.jsonl` (M2). El archivo se procesa solo en el navegador.
 - **Tarjetas:** «Trazas con error técnico» (excluye bloqueos y retenciones), «Bloqueos de seguridad», «Retenciones de salida» y «p95 ms sin bloqueos».
 - **Por traza:** «Error original» con sus propagaciones y el panel «Decisiones de guard». Muestra `guard.input` (permitido/bloqueado), `query.lexicon` (M2: ids de las reglas léxicas aplicadas, o «Sin reglas léxicas»), `guard.clarity` (aclaración solicitada/accionable) y `guard.output` (aceptado/retenido). El span `query.lexicon` no contiene texto del ticket.
 - La casilla «Mostrar input/output saneados» está desactivada por defecto y su filtro es parcial. Detalle en [datos_personales.md](docs/datos_personales.md).

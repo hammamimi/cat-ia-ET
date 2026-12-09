@@ -140,3 +140,61 @@ assert(elements.guards.textContent.includes('guard.clarity · Aclaración solici
 assert(elements.metrics.textContent.includes('Trazas con error técnico0.0%'));
 assert(elements.tree.textContent.includes('"clarity_topics"'));
 console.log('ET · L2: decisión de aclaración visible en el dashboard: OK');
+
+// Defensa · archivos JSON/JSONL de estructura desconocida (sintéticos, sin datos reales).
+const txt=id=>elements[id].textContent;
+// 1. Arreglo JSON con el formato del docente.
+context.load(JSON.stringify(teacher.split('\n').map(l=>JSON.parse(l))),{name:'docente.json',size:900});
+assert(txt('file-status').includes('1 turnos y 2 spans'));
+assert(txt('file-details').includes('JSON (arreglo)') && txt('file-details').includes('docente.json'));
+assert(txt('errors').includes('ReadTimeout') && txt('errors').includes('inferido por jerarquía'));
+assert(!txt('errors').includes('usuario@example.com'), 'mensaje saneado en la tabla de errores');
+assert(txt('trace-summary').includes('Dónde falló') && txt('trace-summary').includes('se agotó el tiempo de espera'));
+assert(txt('trace-summary').includes('Qué NO se puede determinar'));
+assert(txt('timeline').includes('no trae horas de inicio distintas'));
+// 2. Objeto con lista «spans», nombres alternativos, registros malos, estado y unidad ambiguos.
+const generic={spans:[
+  {traceId:'g1',spanId:'r',parentSpanId:null,operation:'agent.run',start_time:'2026-12-08T10:00:00Z',end_time:'2026-12-08T10:00:02Z',status:'success'},
+  {traceId:'g1',spanId:'a',parentSpanId:'r',operation:'retriever.search',start_time:'2026-12-08T10:00:00.100Z',duration_s:0.5,status:'success',prompt_tokens:0,completion_tokens:0},
+  {traceId:'g1',spanId:'b',parentSpanId:'r',operation:'llm.generate',start_time:'2026-12-08T10:00:00.700Z',duration_ms:900,status:'failed',
+   exception:{type:'ConnectError',message:'sin conexión; avisar a ana@example.com'}},
+  {traceId:'g1',spanId:'c',parentSpanId:'r',operation:'tool.sla',start_time:'2026-12-08T10:00:01.700Z',duration_ms:20,status:'error',error_type:'KeyError',error_message:'falta priority'},
+  {traceId:'g2',spanId:'r',parentSpanId:null,operation:'agent.run',start_time:'2026-12-08T10:01:00Z',duration:5,status:'pending'},
+  {traceId:'g3',spanId:'x',parentSpanId:'no-existe',operation:'tool.search',start_time:'2026-12-08T10:02:00Z',duration_ms:10,status:'ok'},
+  {operation:'sin identificadores'},
+  'texto suelto',
+]};
+context.load(JSON.stringify(generic),{name:'desconocido.json',size:2000});
+assert(txt('file-details').includes('objeto con lista «spans»'));
+assert(txt('partial').includes('Análisis parcial: se omitieron 2 de 8 registros') && txt('partial').includes('solo sobre los 6 registros válidos'));
+assert(txt('partial').includes('traza(s) incompleta(s)') && txt('partial').includes('estado desconocido') && txt('partial').includes('no se supone'));
+assert(txt('file-details').includes('traceId → trace_id') && txt('file-details').includes('duration → sin unidad declarada'));
+assert(txt('metrics').includes('Turnos2'), 'g3 es incompleta: no cuenta como consulta');
+assert(txt('metrics').includes('Trazas incompletas1') && txt('metrics').includes('Spans con estado desconocido1'));
+assert(txt('metrics').includes('Consultas sin incidencias0 de 2'), 'un estado desconocido no es éxito');
+assert(txt('metrics').includes('Tokens conocidos0 / 0'), '0 medido se muestra como 0');
+assert(txt('metrics').includes('Promedio ms2000.0'), 'latencia desde inicio y fin; la duración ambigua se excluye');
+assert(txt('basis').includes('análisis parcial'));
+assert(!txt('errors').includes('ana@example.com') && txt('errors').includes('[EMAIL]'));
+const firstTrace=elements.trace.value;assert.equal(firstTrace,'g1');
+assert((txt('trace-summary').match(/Dónde falló/g)||[]).length===2, 'dos errores independientes, ambos visibles');
+assert(txt('trace-summary').includes('Recuperación RAG') && txt('trace-summary').includes('Generación') && txt('trace-summary').includes('Herramienta'));
+assert(txt('timeline').includes('Barras ubicadas por started_at'));
+// 3. Filtros y búsqueda.
+elements['f-status'].value='incomplete';context.fillTraces();assert(txt('trace-count').startsWith('1 traza'));
+assert.equal(elements.trace.value,'g3');assert(txt('trace-summary').includes('INCOMPLETA'));
+elements['f-status'].value='';elements['trace-search'].value='g2';context.fillTraces();assert.equal(elements.trace.value,'g2');
+assert(txt('tree').includes('estado desconocido') && txt('tree').includes('duración desconocida'));
+elements['trace-search'].value='';elements['f-errors'].checked=true;context.fillTraces();assert(txt('trace-count').startsWith('1 traza'));
+elements['f-errors'].checked=false;elements['f-min'].value='1000';context.fillTraces();assert(txt('trace-count').startsWith('1 traza'));
+elements['f-min'].value='';
+// 4. Sin tokens registrados: N/D, no 0. Origen confirmado por el registro.
+context.load(guardFile);assert(txt('metrics').includes('Tokens conocidosN/D'));
+assert(txt('errors').includes('confirmado por el registro')||txt('errors').includes('inferido'));
+// 5. Archivo sin registros válidos: error comprensible y vista limpia.
+context.load('[{"a":1},{"b":2}]');assert(txt('error').includes('Ningún registro válido') && txt('metrics')==='' && txt('partial')==='');
+context.load('{"meta":"sin lista"}');assert(txt('error').includes('no contiene una lista de registros'));
+// 6. Texto ET actualizado en el panel y en la interfaz principal.
+const html=fs.readFileSync('web/ep3.html','utf8'),app=fs.readFileSync('web/app.js','utf8');
+assert(html.includes('ET · Mejoras implementadas') && !/no implementada/i.test(html.replace('Trabajo futuro (no implementado)','')) && !app.includes("'ET · Propuesta'"));
+console.log('Defensa · JSON/JSONL desconocidos, análisis parcial, errores, filtros y recorrido: OK');

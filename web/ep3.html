@@ -1,1 +1,75 @@
-<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CAT-IA · EP3</title><link rel="stylesheet" href="/assets/ep3.css"><script src="/assets/ep3.js" defer></script><body><header><b>CAT-IA</b><nav><a href="/">Agente</a> <a href="/ep3">EP3 · Observabilidad</a> <a href="#et">ET · Propuesta</a></nav></header><main><p>INGENIERÍA DE SOLUCIONES CON IA</p><h1>EP3 · Del resultado a la evidencia</h1><p>Carga el JSONL del docente. Se analiza en este navegador y no se envía al servidor.</p><label>Archivo de spans <input id="file" type="file" accept=".jsonl"></label><button id="sample">Abrir evidencia incluida</button><p id="error" role="alert"></p><p id="file-status" role="status"></p><label>Escenario <select id="scenario"><option value="">Todos</option></select></label><section id="metrics"></section><h2>Latencia por turno</h2><div id="chart"></div><h2>Trazabilidad</h2><label>Ejecución <select id="trace"></select></label><p id="diagnosis"></p><label><input id="show-content" type="checkbox"> Mostrar input/output saneados (oculto por defecto; el filtro es parcial)</label><h3>Decisiones de guard (entrada y salida)</h3><div id="guards"></div><div id="tree"></div><details><summary>Formato y alcance</summary><p>Cada línea es un span terminado. Se agrupa por trace_id y parent_span_id, no por orden de líneas. Latencias de padres e hijos no se suman. Tokens: suma de valores conocidos, indicando cobertura. CPU corresponde al proceso Python compartido, no al servidor Ollama. Calidad RAG pendiente cuando no hay evaluación anotada; una cita literal no acredita fidelidad.</p><p>ET: «Trazas con error técnico» excluye bloqueos de seguridad y retenciones controladas, que se cuentan aparte. Los mensajes de error se muestran saneados por patrones; input y output nunca se visualizan.</p></details><section id="et"><h2>ET · Propuesta, no implementada</h2><p>Asistente conversacional con selección de documentos y carga controlada de archivos. Se propone medir precisión de contexto, fidelidad, relevancia, tiempo hasta resolver y tasa de contaminación entre temas. La carga de JSONL de EP3 es solo para inspeccionar registros; no incorpora documentos al RAG.</p></section></main></body></html>
+<!doctype html><html lang="es"><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>CAT-IA · Observabilidad</title><link rel="stylesheet" href="/assets/ep3.css"><script src="/assets/ep3.js" defer></script>
+<body>
+<header><div class="brand">CAT<span>✳</span>IA <small>Observabilidad</small></div><nav><a href="/">Agente</a><a href="/ep3" class="active">Observabilidad</a><a href="#et">ET · Mejoras</a></nav></header>
+<main>
+<section class="hero">
+ <p class="eyebrow">INGENIERÍA DE SOLUCIONES CON IA · ANÁLISIS DE REGISTROS</p>
+ <h1>Del registro a la evidencia</h1>
+ <p class="lead">Carga un archivo de trazas en <b>JSON</b> o <b>JSONL</b>. Se analiza solo en este navegador: no se envía a ningún servidor ni a un modelo.</p>
+ <div class="loader">
+  <label class="file">Archivo de trazas <input id="file" type="file" accept=".jsonl,.json,.txt,.log,application/json"></label>
+  <button id="sample" type="button">Abrir evidencia incluida</button>
+  <label>Escenario <select id="scenario"><option value="">Todos</option></select></label>
+ </div>
+ <p id="error" role="alert"></p>
+ <div id="file-info" class="file-info"><p id="file-status" role="status"></p><div id="file-details"></div></div>
+ <div id="partial" role="alert"></div>
+</section>
+
+<details class="help-box"><summary>¿Cómo leer este panel? (glosario)</summary>
+ <dl>
+  <dt>Traza (<code>trace_id</code>)</dt><dd>Una consulta completa. <i>En simple:</i> todo lo que hizo el sistema para responder un ticket.</dd>
+  <dt>Span (<code>span_id</code>)</dt><dd>Un paso de esa consulta (planificar, buscar, generar, validar). Tiene duración, estado y, a veces, error.</dd>
+  <dt>Raíz</dt><dd>El span sin padre (<code>parent_span_id</code> nulo). Representa la consulta completa; las métricas por consulta se calculan sobre raíces.</dd>
+  <dt>Traza incompleta</dt><dd>Falta su raíz o el padre de algún span. Se muestra, pero no se cuenta como consulta completa.</dd>
+  <dt>Error de origen y propagación</dt><dd>El origen es el span donde nace el error. Sus padres pueden registrar el mismo error al recibirlo: eso es propagación, no una falla nueva. <i>Confirmado</i> = el archivo lo indica (<code>error_origin</code>); <i>inferido</i> = lo deduce el panel por la jerarquía y el tipo de error.</dd>
+  <dt>Error técnico, bloqueo y retención</dt><dd>Error técnico: algo falló (red, tiempo de espera, formato). Bloqueo: un control de seguridad detuvo la consulta a propósito. Retención: el validador no entregó un borrador sin respaldo. Bloqueos y retenciones son controles esperados.</dd>
+  <dt>Estado desconocido</dt><dd>El archivo usa un estado que el panel no reconoce. No se cuenta como éxito ni como error.</dd>
+  <dt>Mediana y p95</dt><dd>Mediana: la mitad de las consultas tardó menos. p95: el 95 % tardó ese tiempo o menos; describe las consultas más lentas. Con pocas trazas, el p95 depende de uno o dos casos.</dd>
+  <dt>Tokens</dt><dd>Unidades de texto que el modelo leyó (entrada) y produjo (salida). Se suman solo los registrados.</dd>
+  <dt>N/D frente a 0</dt><dd><b>N/D</b> o <b>Sin evaluación</b>: el archivo no trae ese dato. <b>0</b>: el dato existe y vale cero. Nunca se rellena un dato ausente con cero.</dd>
+  <dt>Fidelidad, precisión de contexto y relevancia</dt><dd>Requieren una revisión humana o automática registrada en <code>quality</code>. Un borrador con citas no prueba por sí solo que sea fiel ni relevante.</dd>
+ </dl>
+</details>
+
+<h2>Resumen general</h2>
+<p class="note" id="basis"></p>
+<section id="metrics"></section>
+
+<h2>Errores registrados</h2>
+<p class="note">Spans con <code>ok=false</code> en el archivo, separados por clase. Haz clic en <b>Ver traza</b> para analizarla.</p>
+<div id="errors"></div>
+
+<h2>Latencia por consulta</h2>
+<div id="chart"></div>
+
+<h2>Análisis de una traza</h2>
+<div class="filters">
+ <label>Buscar por trace_id <input id="trace-search" type="search" placeholder="Ej.: 1e0a5295"></label>
+ <label>Estado <select id="f-status"><option value="">Todos</option><option value="ok">Sin incidencias</option><option value="error">Con error técnico</option><option value="blocked">Con bloqueo</option><option value="retained">Con retención</option><option value="unknown">Con estado desconocido</option><option value="incomplete">Incompletas</option></select></label>
+ <label>Paso o herramienta <select id="f-name"><option value="">Todos</option></select></label>
+ <label>Duración mínima (ms) <input id="f-min" type="number" min="0" step="1"></label>
+ <label class="check"><input id="f-errors" type="checkbox"> Solo con errores</label>
+</div>
+<label>Traza <select id="trace"></select></label> <span id="trace-count" class="note"></span>
+<div id="trace-summary" class="summary"></div>
+<p id="diagnosis"></p>
+<h3>Recorrido temporal</h3>
+<div id="timeline"></div>
+<h3>Decisiones de guard (entrada, comprensión y salida)</h3>
+<div id="guards"></div>
+<h3>Jerarquía de spans</h3>
+<label class="check"><input id="show-content" type="checkbox"> Mostrar input/output saneados (oculto por defecto; el filtro es parcial)</label>
+<div id="tree"></div>
+
+<section id="et">
+ <h2>ET · Mejoras implementadas</h2>
+ <ul>
+  <li><b>Seguridad y observabilidad:</b> guard de inyección en todos los flujos; trazas que distinguen error técnico, bloqueo y retención; origen y propagación de errores; protección de datos personales en la memoria, las trazas y este panel.</li>
+  <li><b>M1 · Aclaración de consultas parciales (L2):</b> si una consulta nombra un servicio sin describir qué ocurre, el agente pide aclaración antes de buscar. Evaluada con Ollama, 3 repeticiones: parciales de 1/8 a 8/8.</li>
+  <li><b>M2 · Léxico de sinónimos y variantes:</b> reconoce chilenismos, anglicismos, errores ortográficos y polisemia (span <code>query.lexicon</code>). Evaluación determinista: abstenciones incorrectas de 21/37 a 1/37.</li>
+  <li><b>Este panel:</b> carga JSON y JSONL de estructura desconocida, análisis parcial explícito, tabla de errores y recorrido temporal.</li>
+ </ul>
+ <p class="note">Detalle, métricas que empeoran y límites: <code>docs/mejora.md</code>.</p>
+</section>
+</main></body></html>
