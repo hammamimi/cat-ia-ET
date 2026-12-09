@@ -30,7 +30,7 @@ Abre **http://127.0.0.1:8000** para el agente, **http://127.0.0.1:8000/ep3** par
 
 Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del dashboard, filtra un escenario, selecciona `trace_id` y lee el span fallido más profundo. **Abrir evidencia incluida** muestra el baseline anterior, `reports/ep3_traces.jsonl`. Los dos conjuntos corresponden a momentos distintos y no deben mezclarse como una mejora estadística. El dashboard también admite el formato del [archivo JSONL del docente](docs/ep3_lectura_archivo_docente.md), aunque ese archivo no traiga etiquetas de calidad. [Consultas copiables](docs/ep3_pruebas_en_clase.md).
 
-## Etapa ET (rama `mejora-et`)
+## Etapa ET (ramas `mejora-et` y `mejora-et-m2`)
 
 **Resumen:**
 - Integra RAG (EA1), herramientas y memoria (EP2) y observabilidad (EP3).
@@ -38,7 +38,9 @@ Para mostrar EP3: carga `reports/review_ollama_traces.jsonl` con el selector del
 - Mejora la observabilidad: bloqueos frente a errores, origen de cada error y decisiones de los guards.
 - Amplía la protección de datos personales.
 - Aplica una mejora derivada de las recomendaciones de EP3: **aclarar consultas con información parcial** (L2).
-- La mejora se evaluó con una hipótesis registrada antes de implementarla: parciales de 1/8 a **8/8**, sin pérdidas en los controles; **hipótesis aceptada**. Detalle, métricas que empeoran y límites en [docs/mejora.md](docs/mejora.md).
+- La mejora se evaluó con una hipótesis registrada antes de implementarla: parciales de 1/8 a **8/8**, sin pérdidas en los controles; **hipótesis aceptada** (evaluación real con Ollama, 3 repeticiones).
+- Segunda mejora, **M2: léxico controlado de sinónimos y variantes** (chilenismos, anglicismos, errores ortográficos, conjugaciones y polisemia) en `catia/lexicon.py`. Con un protocolo congelado y 48 casos de evaluación, las abstenciones incorrectas bajaron de 21/37 a 1/37 y Recall@4 subió de 0,43 a 0,97; **hipótesis aceptada** en evaluación **determinista** (simulador y TF-IDF, sin LLM). Las respuestas retenidas subieron de 2 a 6.
+- Detalle, métricas que empeoran y límites en [docs/mejora.md](docs/mejora.md). Etiquetas: `ep3-original`, `m1-validado`, `m2-protocolo`.
 
 ### 1. Instalación (Windows, PowerShell)
 
@@ -74,7 +76,7 @@ $env:CATIA_PROVIDER = "demo"
 node tests\check_ep3_dashboard_import.js
 ```
 
-- **Resultado registrado en Windows (08/12/2026):** 193 aprobadas, 0 fallidas, 1 omitida (CrewAI), en 33,65 s (`reports/et/tests_et_L2.xml`). La prueba del dashboard tiene cuatro secciones OK.
+- **Resultado registrado en Windows (08/12/2026):** con L2, 193 aprobadas, 0 fallidas y 1 omitida (CrewAI), en 33,65 s (`reports/et_publico/tests_et_L2.xml`). Con M2, **258 aprobadas, 0 fallidas y 1 omitida**, en 22,77 s (`reports/et_publico/tests_et_M2.xml`). La prueba del dashboard tiene cuatro secciones OK.
 - `verificar.bat` ejecuta la suite, la cobertura, la prueba del dashboard y las evaluaciones demo, y escribe solo en `reports\et\`.
 - Las pruebas de ET están en `tests/test_et_*.py`: seguridad, evidencias, privacidad, experimento y aclaración.
 
@@ -91,9 +93,9 @@ Para usar el modelo en la app, en `.env` hay que fijar `CATIA_PROVIDER=ollama` y
 
 ### 5. Dashboard de observabilidad (`/ep3`)
 
-- Con «Archivo de spans» se carga `runtime/traces.jsonl` (uso local) o `reports/et/experimento_ambiguas/<corrida>/spans.jsonl` (experimento). El archivo se procesa solo en el navegador.
+- Con «Archivo de spans» se carga `runtime/traces.jsonl` (uso local) o el `spans.jsonl` de un experimento en el repositorio: `reports/et_publico/experimento_ambiguas/<corrida>/spans.jsonl` (M1) o `reports/et_publico/experimento_sinonimos/<corrida>/spans.jsonl` (M2). El archivo se procesa solo en el navegador.
 - **Tarjetas:** «Trazas con error técnico» (excluye bloqueos y retenciones), «Bloqueos de seguridad», «Retenciones de salida» y «p95 ms sin bloqueos».
-- **Por traza:** «Error original» con sus propagaciones y el panel «Decisiones de guard». Muestra `guard.input` (permitido/bloqueado), `guard.clarity` (aclaración solicitada/accionable) y `guard.output` (aceptado/retenido).
+- **Por traza:** «Error original» con sus propagaciones y el panel «Decisiones de guard». Muestra `guard.input` (permitido/bloqueado), `query.lexicon` (M2: ids de las reglas léxicas aplicadas, o «Sin reglas léxicas»), `guard.clarity` (aclaración solicitada/accionable) y `guard.output` (aceptado/retenido). El span `query.lexicon` no contiene texto del ticket.
 - La casilla «Mostrar input/output saneados» está desactivada por defecto y su filtro es parcial. Detalle en [datos_personales.md](docs/datos_personales.md).
 
 ### 6. Reproducir el experimento (L0 · L1 · M1)
@@ -114,16 +116,36 @@ $stamp = Get-Date -Format "yyyyMMdd_HHmm"; $base = "reports\et\experimento_ambig
 - `compare_runs.py --decision` aplica los criterios registrados y se niega a dar un veredicto si las condiciones difieren.
 - Sin Ollama, `--provider demo` permite ensayar el ejecutor, pero **no** es una evaluación del LLM.
 
+### 6b. Reproducir M2 (sinónimos y variantes, evaluación determinista)
+
+El protocolo, los casos y los criterios están en [experiments/synonyms/PROTOCOLO.md](experiments/synonyms/PROTOCOLO.md), congelados en la etiqueta `m2-protocolo`. La medición usa el simulador y TF-IDF, sin Ollama, y no sobrescribe carpetas existentes.
+
+```powershell
+git worktree add --detach ..\cat-ia-M1 m1-validado               # código M1 en una carpeta separada
+$o = "reports\et\experimento_sinonimos"; $t = "experiments\synonyms\cases_test.json"
+.\.venv\Scripts\python.exe -B experiments\synonyms\measure_m2.py --code-root ..\cat-ia-M1 --cases $t --label M1-test --out "$o\M1_test"
+.\.venv\Scripts\python.exe -B experiments\synonyms\measure_m2.py --code-root . --cases $t --label M2-test --out "$o\M2_test"
+```
+
+Cada carpeta contiene `rows.json` (un resultado por caso, con `lexicon_rules`), `summary.json` (métricas y hashes de casos y script) y `spans.jsonl` (cargable en `/ep3`). Las corridas nuevas se escriben en `reports/et/` (local); para publicarlas, ejecuta `scripts\sanitize_evidence.py` (sección 7). Para extender el léxico, agrega una `Rule` o una `Mask` con un id nuevo en `catia/lexicon.py` y una prueba en `tests/test_et_lexicon.py`.
+
 ### 7. Evidencias ET
 
-| Evidencia | Contenido |
-|---|---|
-| `reports/et/tests_et_*.xml` y `pytest_et_*.txt` | Pruebas en Windows: línea base, rondas 1 a 3 y L2 |
-| `reports/et/llm_smoke_20261207T041925Z.json` | Prueba de integración real con Ollama |
-| `reports/et/experimento_ambiguas/{L0,L1,M1}_*/` | `environment.json` (condiciones), `rows.json` (78 turnos), `summary.json` y `spans.jsonl` (trazas para el dashboard) |
-| `reports/et/experimento_ambiguas/comparacion_*.txt` | Comparaciones L0-L1 y L1-M1 con la decisión |
+Las evidencias publicadas están en **`reports/et_publico/`**: son copias de los originales sin la ruta del usuario de Windows ni el nombre del equipo, y por lo demás idénticas byte a byte. Los originales se generan en `reports/et/`, que queda solo en la copia local y no se versiona.
 
-Las evidencias de EP3 en `reports/` no se modifican: los evaluadores escriben siempre en `reports/et/` con fecha y hora. **No implementado en ET** (registrado como mejora futura): sinónimos en RAG, reducción de `evidence_mismatch`, arranque en frío y rediseño visual del dashboard.
+- `reports/et_publico/MANIFIESTO.csv` enlaza cada copia con su original: tamaño y SHA-256 de ambos, codificación, reemplazos y estado (`saneado` o `copia_identica`).
+- `reports/et_publico/SHA256SUMS.txt` contiene los hashes de las copias.
+- Para comprobarlas, o para agregar evidencias nuevas sin reescribir las existentes: `.\.venv\Scripts\python.exe scripts\sanitize_evidence.py --user <usuario> --host <equipo> [--verify]`.
+
+| Evidencia (en `reports/et_publico/`) | Contenido |
+|---|---|
+| `tests_et_*.xml` y `pytest_et_*.txt` | Pruebas en Windows: línea base, rondas 1 a 3, L2 y M2 (258 aprobadas, 1 omitida) |
+| `llm_smoke_20261207T041925Z.json` | Prueba de integración real con Ollama |
+| `experimento_ambiguas/{L0,L1,M1}_*/` | M1, evaluación **real con Ollama**: `environment.json` (condiciones), `rows.json` (78 turnos), `summary.json` y `spans.jsonl` (trazas para el dashboard) |
+| `experimento_ambiguas/comparacion_*.txt` y `*.log` | Comparaciones L0-L1 y L1-M1 con la decisión, y salida de consola de cada corrida |
+| `experimento_sinonimos/{M1_dev,M1_test,M1_test_r2,M2_test,M2_test_r2,M2_test_r3}/` | M2, evaluación **determinista** (simulador y TF-IDF): `rows.json`, `summary.json` y `spans.jsonl`. Las tres ejecuciones de M2 son idénticas |
+
+Las evidencias de EP3 en `reports/` no se modifican: los evaluadores escriben siempre en `reports/et/` con fecha y hora. **No implementado en ET** (registrado como mejora futura): reducción de `evidence_mismatch`, arranque en frío, rediseño visual del dashboard y evaluación de M2 con Ollama. Los sinónimos se implementaron como M2.
 
 ## Observabilidad EP3 en breve
 
@@ -145,7 +167,7 @@ Ejemplo de salida en modo demo: «Necesito cotizar soporte técnico para mi VPN�
 
 `reports/tests_ep3.xml` es evidencia histórica de EP3; las ejecuciones nuevas escriben en `reports/et/`. `scripts.build_ep3_documents` regenera documentos de EP3 y solo debe usarse de forma deliberada. Para comprobar el importador del dashboard con ambos formatos JSONL y el borrado de métricas anteriores, ejecuta `node tests/check_ep3_dashboard_import.js` si tienes Node instalado. Esta prueba es adicional a la suite Python.
 
-En EP3 la suite registró **90 pruebas aprobadas**; en ET, **193 aprobadas y 1 omitida** (ver «Etapa ET»). En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
+En EP3 la suite registró **90 pruebas aprobadas**; en ET, **258 aprobadas y 1 omitida** con M2 (ver «Etapa ET»). En seis casos nuevos el simulador coincidió con el estado y categoría esperados; en un subconjunto posterior de tres casos con Ollama coincidieron dos. Una consulta sobre «red privada» siguió retenida por el control temático. Las pruebas funcionales no certifican fidelidad semántica. La evaluación de tres borradores del baseline fue asistida por Codex y está pendiente de validación independiente por las estudiantes. [Interpretación y límites](docs/revision_docente_EP3.md).
 
 El ZIP entregable se genera en `dist/CAT-IA_entrega.zip`. `.env`, modelos, memoria SQLite, trazas locales, cachés y ZIP generados quedan fuera de Git. El paquete incluye código, dependencias, corpus, pruebas, documentación, evidencias y presentaciones, y se verifica por hashes y arranque desde una extracción aislada usando las dependencias instaladas.
 

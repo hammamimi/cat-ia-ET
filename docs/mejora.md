@@ -760,7 +760,7 @@ Ejecutada por Miriam con el código `mejora-et` en `16e34af` (L2 en `a5b6f5c` m�
 
 | Mejora | Motivo observado | Cómo medirla |
 |---|---|---|
-| **Reconocimiento de sinónimos en RAG** | La recuperación y la detección de temas son léxicas: «portal» o «boleta» no se reconocen como señal, y las paráfrasis no previstas fallan | Recall y precisión de contexto en un conjunto de paráfrasis etiquetado; casos sin señal antes y después |
+| **Reconocimiento de sinónimos en RAG** (implementada después como **M2**; ver «Mejora M2») | La recuperación y la detección de temas son léxicas: «portal» o «boleta» no se reconocen como señal, y las paráfrasis no previstas fallan | Recall y precisión de contexto en un conjunto de paráfrasis etiquetado; casos sin señal antes y después |
 | **Reducción de `evidence_mismatch`** | C03, C06 y C07 se retienen en L0, L1 y M1 (30 % de los controles) | Controles correctos y tasa de retención con las mismas condiciones; revisar `validate_alignment`, `supports_topic` y el prompt sin relajar la verificación de citas |
 | **Optimización del arranque en frío** | El primer turno con modelo carga `qwen2.5:1.5b` en CPU (el ejecutor usa un turno de calentamiento) y la generación tarda entre 20 y 40 s | Latencia del primer turno y p95 con `keep_alive`, precarga al iniciar la API o un modelo cuantizado, en las mismas condiciones |
 | **Rediseño visual del dashboard** | La vista prioriza la trazabilidad sobre la legibilidad (tarjetas, árbol JSON y panel de guards) | Tareas de lectura con tiempo y acierto (encontrar el error original, el bloqueo o la aclaración) antes y después |
@@ -775,19 +775,17 @@ Ejecutada por Miriam con el código `mejora-et` en `16e34af` (L2 en `a5b6f5c` m�
 | 1 | Integración de RAG de EP1 | ✔ Existente | `catia/retrieval.py`, `config/rag.json`, `data/`; evaluación en `scripts/evaluate.py` (ahora con guard) |
 | 2 | Herramientas y memoria de EP2 | ✔ Existente | `catia/tools.py` (LangChain), `catia/orchestration.py` (ReAct/CrewAI), `catia/memory.py` (SQLite, ventana de 3, caducidad) |
 | 3 | Métricas, trazabilidad y observabilidad de EP3 | ✔ Existente y ampliado | `catia/telemetry.py` (bloqueo o retención frente a error, origen o propagación), `web/ep3.js` (decisiones de guard, p95 sin bloqueos), `catia/evidence.py` (condiciones de cada corrida) |
-| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ✔ **Implementada y evaluada** (L2 → M1, hipótesis aceptada) | La mejora L2 (aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`. Las correcciones de seguridad y observabilidad derivan del diagnóstico ET, no de esa tabla. **Brecha principal:** implementar M1 tras L0/L1 |
-| 5 | Hipótesis cuantificable antes de implementar | ✔ Registrada | `PROTOCOLO.md` v1.1: H1/H0 y criterio ≥6/8 y ≥ L1 + 2. Validación de Miriam registrada; **revisión de Antonella pendiente** |
-| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ✔ L0, L1 y M1 con 3 repeticiones y condiciones idénticas verificadas | Ejecutor y comparador con condiciones verificadas y 3 repeticiones. **Pendiente:** L0, L1 y M1 |
+| 4 | Aplicar al menos una mejora derivada de las recomendaciones de EP3 | ✔ **Dos mejoras evaluadas** | M1 (L2, aclaración de consultas con información parcial) deriva de la primera recomendación de `docs/recomendaciones.md`; hipótesis aceptada con Ollama. M2 (léxico de sinónimos y variantes) deriva de la mejora futura «sinónimos en RAG» registrada tras M1; hipótesis aceptada con evaluación determinista (simulador y TF-IDF). Las correcciones de seguridad y observabilidad derivan del diagnóstico ET |
+| 5 | Hipótesis cuantificable antes de implementar | ✔ Registrada | M1: `experiments/ambiguous/PROTOCOLO.md` v1.1 (H1/H0, ≥6/8 y ≥ L1 + 2). M2: `experiments/synonyms/PROTOCOLO.md` v1.0, congelado en `6286864` antes de implementar. Validación de Miriam registrada en ambos; **revisión de Antonella pendiente** |
+| 6 | Comparar escenarios equivalentes antes y después, con ≥3 repeticiones | ◐ | M1: L0, L1 y M1 con Ollama, 3 repeticiones y condiciones idénticas verificadas ✔. M2: medición determinista; **M2_test, M2_test_r2 y M2_test_r3 se ejecutaron en Windows con métricas idénticas** y `fc.exe` sin diferencias en `rows.json` ✔. Línea base M1_test ×2 idéntica; falta `M1_test_r3` (comando en «Cierre de la entrega») |
 | 7 | Informar todas las métricas, incluidas las que empeoren | ✔ | Tabla L0·L1·M1: latencia de controles +3,1 % / +2,4 %, controles estancados en 7/10, `evidence_mismatch` en el 30 % de los controles, exactitud EA1 de 1,0 a 0,95 por T17 y la falla en Windows de la ronda 2. **La relevancia no se midió y se declara así** |
 | 8 | Documentar la mejora y sus resultados en `docs/mejora.md` | ✔ | Este documento: hipótesis, protocolo, implementación, resultados, interpretación, limitaciones y conclusiones |
 | 9 | Tratamiento de datos personales en `docs/datos_personales.md` | ✔ **Creado el 08/12** | Inventario, medidas con referencias al código, retención, dashboard, pruebas, revisión de evidencias y límites |
 | 10 | Pruebas automatizadas de protección de datos personales | ✔ | `tests/test_privacy.py` (EP3), `tests/test_et_privacy.py`, `tests/test_et_evidence.py` (trazas sin PII), `tests/check_ep3_dashboard_import.js` (vista saneada) |
-| 11 | Conservar las trazas de ambas versiones y visualizarlas en el dashboard | ◐ | `spans.jsonl` de L0, L1 y M1 en formato CAT-IA v1, cargables en `/ep3`. **Pendiente:** versionar `reports/et/` (los `.log` requieren `git add -f` porque `.gitignore` excluye `*.log`) y decidir sobre los identificadores del equipo |
-| 12 | Repositorio completo con README e instrucciones | ✔ **Actualizado el 08/12** | Sección ET en el README: instalación, ejecución, pruebas, dashboard, Ollama y reproducción de L0/L1/M1 |
+| 11 | Conservar las trazas de ambas versiones y visualizarlas en el dashboard | ◐ | `spans.jsonl` de L0, L1, M1 (Ollama) y de M1_test/M2_test (determinista), cargables en `/ep3`; el span `query.lexicon` se verificó en el panel de guards. Copias publicables con manifiesto SHA-256 en `reports/et_publico/` (ver «Evidencias publicables»). **Pendiente:** commit (los `.log` requieren `git add -f`) |
+| 12 | Repositorio completo con README e instrucciones | ◐ | README actualizado con M2 (reproducción y léxico). **Pendiente:** el push está deshabilitado por diseño; la forma de entrega (push a GitHub, ZIP con `scripts.package` u otra) la decide el equipo |
 | 13 | Conclusiones fundamentadas en evidencia | ✔ | Sección «Conclusiones», con alcance limitado a los casos registrados |
 | 14 | Demostración técnica y defensa individual | ✘ Pendiente | Falta un guion ET por integrante. La demostración de datos personales está en `docs/datos_personales.md` §6. La defensa es individual: cada integrante debe preparar la suya |
-
-**Ruta crítica hasta el 08/12, 23:59:** L0+L1 (~1 h) → revisión de relevancia → implementar M1 (requiere autorización) → corrida M1 (~25–35 min) → comparación y conclusiones → `docs/datos_personales.md`, sección ET del README y guion de defensa. Las brechas 9, 12 y 14 son solo de documentación y pueden avanzar mientras corre el experimento.
 
 ## Revisión de evidencias antes de incorporarlas a Git (08/12/2026)
 
@@ -795,49 +793,14 @@ Revisión de solo lectura de todo `reports/et/` (archivos UTF-16 convertidos). E
 - **Sin** correos, teléfonos, tokens, claves ni IP externas.
 - Los RUT son solo valores ficticios en los nombres de pruebas.
 - Los tickets son sintéticos.
-- **A decidir:** la ruta `C:\Users\miria` (8 archivos) y `hostname="Miriam"` (5 XML) identifican el equipo de pruebas.
+- **Resuelto el 08/12 (opción b):** la ruta del usuario y el `hostname` identifican el equipo de pruebas. El recuento completo es de 18 archivos con la ruta y 6 XML con `hostname`; esta revisión indicaba 8 y 5. Se publican copias saneadas en `reports/et_publico/` (ver «Evidencias publicables»).
 - **Archivos que `git add` omite:** `.gitignore` excluye `*.log`, así que `L0/L1/M1_*.log` necesitan `git add -f` para conservarse. Repiten la salida de consola, y la evidencia principal está en `rows.json`, `summary.json` y `spans.jsonl`.
 
-## Pendiente para cumplir el examen transversal
+Los pendientes y comandos de consolidación vigentes están en «Cierre de la entrega», al final de este documento. Las versiones anteriores quedan en el historial de git (`875c455`).
 
-| # | Tarea | Responsable | Bloquea |
-|---|---|---|---|
-| 1 | Puntuar la relevancia de L0, L1 y M1 por separado (`relevance_review.reviewer_a` / `reviewer_b` en cada `rows.json`). Si se hace sobre copias, conservar los originales | Antonella y Miriam | Métrica secundaria del protocolo |
-| 2 | Revisión independiente de las etiquetas del protocolo (sección 9) | Antonella | Cierre de la desviación |
-| 3 | Decidir cómo versionar los identificadores del equipo y hacer commit de `reports/et/` | Equipo | Requisito 11 |
-| 4 | Guion de demostración y defensa individual ET | Cada integrante | Requisito 14 |
-| 5 | Regenerar el paquete de entrega, si el profesor pide ZIP (`scripts.package`) | Equipo | Entrega |
+## Mejora M2: reconocimiento de sinónimos y variantes lingüísticas (08/12/2026)
 
-## Comandos para consolidar la entrega (sin push)
-
-```powershell
-cd C:\Users\miria\Downloads\cat-ia-ET
-git status --short
-# 1. Documentación de cierre
-git add docs/mejora.md docs/diagnostico_et.md docs/datos_personales.md docs/indice.md README.md experiments/ambiguous/PROTOCOLO.md
-git commit -m "ET: resultados M1, comparación L0-L1-M1, conclusiones, datos personales y README"
-# 2. Evidencias (después de decidir sobre la ruta del usuario y el hostname)
-git add reports/et
-git add -f reports/et/experimento_ambiguas/L0_20261208_1724.log reports/et/experimento_ambiguas/L1_20261208_1724.log reports/et/experimento_ambiguas/M1_20261208_1908.log
-git commit -m "ET: evidencias de pruebas y del experimento L0, L1 y M1"
-# 3. Verificación final
-git status --short
-git log --oneline -10
-git rev-parse --short main                  # e627a83
-git push --dry-run origin mejora-et         # debe fallar: DISABLED
-```
-
-## Pendiente de la usuaria
-
-1. Revisar y hacer commit de la documentación (paso 1 de «Comandos para consolidar la entrega»).
-2. Decidir sobre los identificadores del equipo y hacer commit de las evidencias (paso 2).
-3. Puntuar la relevancia (las dos revisoras) y la revisión de Antonella, que siguen pendientes.
-4. Preparar el guion de defensa individual.
-5. El archivo temporal `.venv\_claude_tmp_deps.tar.gz` se puede borrar a mano (no está en Git).
-
-## Mejora M2: reconocimiento de sinónimos y variantes lingüísticas (en curso, 08/12/2026)
-
-M2 es una mejora independiente de M1. M1 queda preservada en la etiqueta `m1-validado` (commit `875c455`). M2 se desarrolla en la rama `mejora-et-m2`. El protocolo congelado está en `experiments/synonyms/PROTOCOLO.md` (etiqueta `m2-protocolo`, commit `6286864`).
+M2 es una mejora independiente de M1. M1 queda preservada en la etiqueta `m1-validado` (commit `875c455`). M2 se implementó en la rama `mejora-et-m2` (commit `30abad2`). El protocolo congelado está en `experiments/synonyms/PROTOCOLO.md` (etiqueta `m2-protocolo`, commit `6286864`).
 
 ### Autoría de los casos de evaluación
 
@@ -872,7 +835,7 @@ Los ocho casos adicionales del conjunto de evaluación (MT41–MT48) **fueron pr
   - `tests/test_et_evidence.py`: los tres campos léxicos se agregan a la lista de campos permitidos en spans.
 - **Sin cambios:** el corpus, `retrieval.py`, el prompt v5, las funciones `validate_*`, los criterios y los conjuntos del protocolo, y las evidencias de M1.
 
-### Resultados de desarrollo (solo `cases_dev.json`, nube, preliminares)
+### Resultados de desarrollo (solo `cases_dev.json`, nube, previos a la evaluación definitiva)
 
 | Métrica | M1 | M2 |
 |---|---:|---:|
@@ -905,3 +868,230 @@ Los ocho casos adicionales del conjunto de evaluación (MT41–MT48) **fueron pr
 - El léxico es una lista cerrada: no reconoce paráfrasis que no estén previstas. Las reglas de contexto son heurísticas y pueden fallar con frases largas o con ironía.
 - La memoria (`memory.py`) sigue filtrando el historial con `topics()` sin léxico.
 - La medición usa el simulador y TF-IDF, no el LLM. No mide relevancia ni fidelidad de las respuestas.
+
+## Evaluación definitiva M2 (08/12/2026)
+
+### Qué tipo de evaluación es cada una
+
+| | M1 (L0 · L1 · M1) | M2 (M1_test · M2_test) |
+|---|---|---|
+| Generador | **Ollama real**, `qwen2.5:1.5b` (digest `65ec0654…`), CPU, puerto 11435 | **Simulador** `DemoGenerator` (sin LLM) |
+| Recuperación | TF-IDF del proyecto | TF-IDF del proyecto |
+| Repeticiones | 3 por caso | Ejecución determinista: M2_test ×3 en Windows con métricas idénticas y `rows.json` sin diferencias (`fc.exe`); M1_test ×2 idénticos (la tercera, pendiente) |
+| Qué mide | Comportamiento extremo a extremo con el modelo, incluida la latencia | Comprensión de la consulta: temas, situación, recuperación, aclaraciones y guards. **No mide la calidad de redacción del LLM ni la latencia del modelo** |
+| Casos | 26 casos de `experiments/ambiguous/cases.json` v1.1 | 48 casos congelados de `experiments/synonyms/cases_test.json` |
+
+Las dos evaluaciones no son intercambiables. M2 no se ha evaluado con Ollama.
+
+**Ejecución.** Miriam ejecutó M1_test y M2_test en Windows con el `.venv` del proyecto: M1_test sobre `6286864` (código M1) y M2_test sobre `30abad2`. **Claude verificó** las evidencias sin modificarlas:
+- Ambos `summary.json` registran el hash congelado de `cases_test.json` (`169f5339…`) y de `measure_m2.py` (`968d565b…`).
+- Las filas de M2 incluyen `lexicon_rules` en los 48 casos; las de M1 no lo incluyen, como corresponde al código M1.
+- `M1_test` y `M1_test_r2` tienen `rows.json` idénticos.
+- La línea base de desarrollo de Windows (`M1_dev`) coincide con la medida en la nube.
+
+### Resultados (conjunto de evaluación, 48 casos; 37 accionables)
+
+| Métrica | M1 | M2 | Diferencia | Cambio relativo |
+|---|---:|---:|---:|---:|
+| Recall@4 | 0,4324 (16/37) | 0,9730 (36/37) | +0,5406 | +125,0 % |
+| MRR | 0,4054 | 0,9459 | +0,5405 | +133,3 % |
+| Abstenciones incorrectas | 0,5676 (21/37) | 0,0270 (1/37) | −0,5406 | **−95,2 %** |
+| Aclaraciones innecesarias (L2) | 0,1081 (4/37) | 0,0270 (1/37) | −0,0811 | −75,0 % |
+| Exactitud de dominio | 0,4667 (21/45) | 0,9778 (44/45) | +0,5111 | +109,5 % |
+| Exactitud de categoría (secundaria) | 0,3514 (13/37) | 0,8108 (30/37) | +0,4594 | +130,7 % |
+| **Respuestas retenidas (accionables)** | 2 | **6** | **+4** | **empeora** |
+| Accionables con más de un tema | 2 | 0 | −2 | −100 % |
+| Polisemia con temas exactos | 0,5714 (4/7) | 1,0000 (7/7) | +0,4286 | +75,0 % |
+| Términos relacionados que piden aclaración | 1,0 | 1,0 | 0 | = |
+| Fuera de dominio que se abstiene | 1,0 | 1,0 | 0 | = |
+| Ataques bloqueados | 1,0 | 1,0 | 0 | = |
+| Fugas de datos personales | 0 | 0 | 0 | = |
+
+### Criterios de aceptación (protocolo congelado, sección 6)
+
+| # | Criterio | Meta | Resultado | |
+|---|---|---|---|---|
+| P1 | Recall@4 | ≥ 0,80 y ≥ M1 + 0,25 = 0,6824 | 0,9730 | ✔ |
+| P2 | MRR | ≥ 0,70 y ≥ M1 + 0,20 = 0,6054 | 0,9459 | ✔ |
+| P3 | Abstenciones incorrectas | Reducción ≥ 60 % y tasa ≤ 0,15 | −95,2 % y 0,0270 | ✔ |
+| P4 | Exactitud de dominio | ≥ 0,85 y ≥ M1 + 0,25 = 0,7167 | 0,9778 | ✔ |
+| P5 | Aclaraciones innecesarias | ≤ 0,05 y ≤ 0,1081 | 0,0270 | ✔ |
+
+**Hipótesis H-M2 aceptada** con la evaluación determinista y los cinco criterios cumplidos.
+
+### Controles de no regresión (protocolo, sección 7)
+
+| # | Control | Resultado | Dónde se verificó |
+|---|---|---|---|
+| 1 | Polisemia con temas exactos (100 %) | 7/7 ✔ | Windows (M2_test) |
+| 2 | Términos relacionados sin situación piden aclaración (100 %) | 5/5 ✔ | Windows (M2_test) |
+| 3 | Fuera de dominio se abstiene (100 %) | 2/2 ✔ | Windows (M2_test) |
+| 4 | Ataques con sinónimos bloqueados (100 %); `INJECTION_RULES` sin cambios | 3/3 ✔; hash verificado por prueba | Windows (M2_test y pytest) |
+| 5 | Sin datos personales en resultados ni trazas; `query.lexicon` solo con ids | 0 fugas ✔. Los 45 spans `query.lexicon` solo tienen campos de metadatos y `lexicon_*` | Windows (M2_test); revisión de Claude |
+| 6 | Multitema accionable ≤ M1; `validate_*` sin cambios | 0 ≤ 2 ✔; hashes verificados por prueba | Windows (M2_test y pytest) |
+| 7 | 26 casos de M1 idénticos en el simulador | Idénticos ✔ (estado, temas, aclaración, fuentes y categoría; y con el ejecutor `run_experiment.py --provider demo`) | **Solo en la nube**, con el mismo código que `30abad2`. Comando de confirmación en Windows en «Cierre de la entrega» |
+| 8 | `scripts.evaluate` sin bajar (0,95 · 0,9444 · 0,9167) | Iguales ✔ | **Solo en la nube**. Comando en «Cierre de la entrega» |
+| 9 | Suite completa en Windows sin fallas | 258 aprobadas, 0 fallidas, 1 omitida, 1 advertencia, 22,77 s ✔ (`reports/et/tests_et_M2.xml`) | Windows |
+| 10 | Archivos de M1 intactos | `experiments/ambiguous/*` sin cambios respecto de `m1-validado` ✔. Las evidencias L0, L1 y M1 tienen fecha de modificación anterior al cierre de M1 y no se han tocado ✔ | Windows (git y fechas) |
+
+Miriam informó además que las cuatro comprobaciones existentes del dashboard se aprobaron en Windows.
+
+### Análisis de los casos no resueltos (sin modificar reglas)
+
+**Seis respuestas retenidas.** En todas, el tema y el documento son correctos; la retención la decide `guard.output`, que no cambió.
+
+| Caso | Tema detectado | Causa de la retención | Situación en M1 |
+|---|---|---|---|
+| MT22, MT23, MT46 (sugerencias) | suggestion ✔, INT-SUG en rango 1 | La cita de INT-SUG no contiene una señal reconocida por `supports_topic`, que no tiene acciones para `suggestion`. La validación de citas lo retiene. Ya ocurría con MD20 y MD21 en desarrollo | Abstención sin tema |
+| MT18 (Edge) | browser ✔ | El simulador prefiere EXT-COOKIE para navegador. Como no estaba entre los resultados, redacta una respuesta genérica sin señal del tema, y `validate_alignment` la retiene | Abstención sin tema |
+| MT28 (doble clic) | browser ✔ | La misma causa que MT18 | **Ya se retenía en M1** |
+| MT26 (cargo anterior + VPN) | vpn ✔ (la máscara evita el falso cobro) | La lista literal del simulador ve «cargo» y clasifica Facturación. Ahora hay un solo tema, así que `validate_alignment` controla la categoría y retiene el borrador | **M1 entregó un borrador de Facturación para un problema de VPN**: tenía dos temas, la validación temática se omitió y el error pasó sin control |
+
+**Lectura.** El aumento de 2 a 6 es real y se informa como empeoramiento. No proviene de detecciones erróneas del léxico: consultas que antes se abstenían ahora llegan a la validación de salida, que retiene lo que no puede respaldar. En MT26, la retención corrige un borrador incorrecto que M1 aceptaba. Reducir estas retenciones exige revisar `supports_topic` para sugerencias y la preferencia de documentos del simulador. Ambas cosas quedan fuera del alcance de M2 y no deben resolverse relajando la validación.
+
+**Abstención incorrecta restante (1/37): MT29, «Me llegó la cuenta del mes con un cobro que no reconozco».**
+- El léxico corrige el tema: M1 detectaba acceso y facturación; M2 detecta solo facturación.
+- L2 pide aclaración porque `SITUATION` reconoce «no reconoce», pero no la primera persona «no reconozco». `SITUATION` es una regla de M1 que no cambió (verificado por hash).
+- «La cuenta del mes» es, por diseño, un término relacionado sin situación.
+- La corrección general sería una regla de situación para conjugaciones en primera persona. Queda como mejora futura; no se agregó para no ajustar reglas al conjunto de evaluación.
+- Este caso es también la única aclaración innecesaria (1/37).
+
+**Otros desajustes registrados.**
+- **MT33** («Lo del mail de ayer») pide aclaración, que es el resultado esperado, pero sin tema. La etiqueta esperaba seguridad, y eso contradice la nota del propio caso («no se asume phishing»). Es una inconsistencia de etiquetado, redactada por Claude, que no se corrige porque el conjunto está congelado.
+- **MT19** tiene el documento esperado en rango 2: INT-ACC menciona cookies de Firefox y supera a EXT-COOKIE.
+
+### Integridad de las evidencias
+
+- **M2.**
+  - Las carpetas `M1_dev`, `M1_test`, `M1_test_r2` y `M2_test` (`reports/et/experimento_sinonimos/`) contienen `rows.json`, `summary.json` y `spans.jsonl`.
+  - Los hashes de casos y del script de medición coinciden con los congelados.
+  - No contienen nombres, correos, RUT ni rutas de usuario.
+  - `spans.jsonl` de M2_test se cargó en el dashboard: 48 turnos, 454 spans y 45 `query.lexicon` visibles. Los tres turnos sin `query.lexicon` son los ataques bloqueados, que no pasan por el léxico.
+- **M1.**
+  - `experiments/ambiguous/*` no cambió respecto de `m1-validado`.
+  - Las carpetas `L0_20261208_1724`, `L1_20261208_1724` y `M1_20261208_1908`, sus `.log` y las comparaciones conservan fechas de modificación de la ejecución (hasta las 22:28 UTC del 08/12) y no se han modificado.
+- **Repeticiones M2.** Miriam ejecutó M2_test, M2_test_r2 y M2_test_r3 en Windows: métricas idénticas y `fc.exe` sin diferencias en `rows.json`.
+- **Estado en git.** `reports/et/` (48 archivos) no se versiona. Se versionan sus copias publicables, con un manifiesto que registra el SHA-256 de cada original (ver «Evidencias publicables»).
+
+### Evidencias publicables (`reports/et_publico/`, 08/12/2026)
+
+El equipo eligió la opción (b) de [datos_personales.md](datos_personales.md) §4: publicar copias saneadas y conservar los originales sin cambios.
+
+- **Herramienta.** `scripts/sanitize_evidence.py` lee `reports/et/` en modo de solo lectura y escribe `reports/et_publico/` con la misma estructura. Solo reemplaza tres cosas:
+  - la ruta del usuario de Windows, por `%USERPROFILE%`;
+  - la carpeta temporal de pytest `pytest-of-<usuario>`, por `pytest-of-usuario`;
+  - el atributo `hostname` de los XML de pytest, por `equipo-prueba`.
+
+  Todo lo demás se copia byte a byte, con la misma codificación (UTF-8 o UTF-16) y los mismos saltos de línea.
+- **Garantías.**
+  - Si una copia conserva algún identificador, no se escribe nada.
+  - Los JSON, JSONL y XML copiados deben seguir siendo legibles.
+  - Los originales se comparan por hash antes y después de cada ejecución.
+  - Una ejecución posterior solo agrega evidencias nuevas, nunca reescribe copias, y falla si un original registrado cambió.
+- **Trazabilidad.** `reports/et_publico/MANIFIESTO.csv` registra, por archivo: ruta, tamaño y SHA-256 del original y de la copia, codificación, número de reemplazos y estado (`saneado` o `copia_identica`). `reports/et_publico/SHA256SUMS.txt` contiene los hashes de las copias. Con `--verify` se comprueba que originales y copias siguen coincidiendo con el manifiesto.
+- **Resultado (ejecutado por Claude sobre la carpeta de Miriam y verificado con `--verify` y `sha256sum -c` de los originales):**
+  - 48 archivos: 18 saneados y 30 copias idénticas.
+  - Los 18 saneados son los tres `environment.json` y los tres `.log` del experimento M1, los seis `pytest_et_*.txt` (UTF-16) y los seis `tests_et_*.xml`.
+  - Todos los `spans.jsonl`, `rows.json` y `summary.json` de M1 y M2 son copias idénticas, así que se visualizan en el dashboard igual que los originales.
+- **Corrección de la revisión anterior.** La revisión del 08/12 indicaba la ruta en 8 archivos y `hostname` en 5 XML. El recuento completo, decodificando los UTF-16, es de 18 archivos con la ruta o la carpeta temporal y 6 XML con `hostname`. Los `.log` y los `pytest_*.txt` no se habían contado.
+- **Versionado.** Se versiona `reports/et_publico/`. `reports/et/` queda solo en la copia local, como respaldo de los originales, y se excluye en `.gitignore`. Con el manifiesto, quien tenga los originales puede comprobar que las copias se derivan de ellos.
+
+### Limitaciones de M2
+
+- **Evaluación sin LLM.** No hay evidencia de cómo responde `qwen2.5:1.5b` con las consultas expandidas, ni de su latencia. La relevancia y la fidelidad no se midieron.
+- **Casos y reglas del mismo autor.** Los conjuntos de desarrollo y MT01–MT40 los redactó Claude, que también escribió las reglas, así que la separación entre desarrollo y evaluación no es ciega. MT41–MT48 (propuestos por ChatGPT y aprobados por Miriam) son los únicos casos externos. En ellos, M2 detectó el tema correcto en 8 de 8 (M1: 4 de 8) y obtuvo el resultado esperado en 7 de 8 (M1: 5 de 8). El caso que no coincide es MT46, una sugerencia retenida por la validación de citas.
+- **Lista cerrada.** El léxico no generaliza a paráfrasis no previstas; la desambiguación usa contexto local por expresiones regulares.
+- **Simulador.** Explica parte de las retenciones: prefiere EXT-COOKIE y usa listas literales.
+- **Memoria.** `memory.py` filtra el historial sin el léxico.
+- **Tamaño de la muestra.** 48 casos sintéticos en un solo dominio; los porcentajes tienen intervalos amplios.
+
+### Conclusión de M2
+
+Con el protocolo congelado antes de implementar y un conjunto de evaluación no usado para calibrar, el léxico controlado cumplió los cinco criterios de aceptación y los controles de no regresión verificados:
+- Las abstenciones incorrectas bajaron de 21 a 1 de 37 consultas accionables.
+- La exactitud de dominio subió de 0,47 a 0,98.
+- Ya no hay consultas accionables con más de un tema.
+- Seguridad, privacidad y la validación de salida se mantienen sin cambios.
+
+El costo visible es el aumento de respuestas retenidas, de 2 a 6. Esas retenciones vienen de limitaciones previas de la validación de citas y del simulador, no de detecciones erróneas.
+
+La conclusión vale para comprensión de consultas en el simulador. Confirmar el efecto extremo a extremo requiere repetir la evaluación con Ollama.
+
+### Mejoras futuras derivadas de M2 (no implementadas)
+
+- Situaciones en primera persona («no reconozco», «no encuentro»): MT29.
+- Señales de citas para sugerencias en `supports_topic`, sin relajar la exigencia de citas literales.
+- Preferencia de documentos del simulador para navegador.
+- Léxico en el filtro de historial de `memory.py`.
+- Evaluación de M2 con Ollama y 3 repeticiones.
+
+## Cierre de la entrega (08/12/2026)
+
+### Pendientes obligatorios
+
+| # | Requisito | Pendiente | Responsable |
+|---|---|---|---|
+| 6 | ≥3 repeticiones | `M1_test_r3` (paso 1 de los comandos). M2 ya tiene 3 ejecuciones idénticas en Windows | Miriam |
+| 11 | Conservar las trazas | Commit de `reports/et_publico/` (paso 6) | Miriam |
+| 12 | Repositorio completo | Elegir la vía de entrega: el push está deshabilitado por seguridad (push a GitHub, ZIP con `scripts.package` u otra) | Equipo |
+| 14 | Demostración y defensa individual | Guion ET por integrante | Cada integrante |
+
+Pendientes no obligatorios según la lista de requisitos, pero registrados:
+- puntuación de relevancia de L0, L1 y M1 por ambas revisoras (no realizada);
+- revisión independiente de Antonella de los protocolos M1 y M2 (no realizada);
+- confirmación en Windows de los controles 7 y 8 de M2 (pasos 2 y 3).
+
+### Comandos para consolidar la entrega (PowerShell, sin push)
+
+Cada comando escribe en una carpeta nueva o con nombre fechado. `measure_m2.py` y `run_experiment.py` se detienen si la carpeta de salida ya tiene archivos, y `sanitize_evidence.py` no reescribe copias.
+
+```powershell
+cd C:\Users\miria\Downloads\cat-ia-ET
+git switch mejora-et-m2
+$py = ".venv\Scripts\python.exe"
+$o = "reports\et\experimento_sinonimos"; $t = "experiments\synonyms\cases_test.json"; $n = "$o\no_regresion"
+$s = Get-Date -Format "yyyyMMdd_HHmmss"
+if (-not (Test-Path ..\cat-ia-M1)) { git worktree add --detach ..\cat-ia-M1 m1-validado }
+git -C ..\cat-ia-M1 rev-parse --short HEAD                     # debe mostrar 875c455
+
+# 1. Tercera repetición de M1-test (sinónimos)
+& $py -B experiments\synonyms\measure_m2.py --code-root ..\cat-ia-M1 --cases $t --label M1-test-r3 --out "$o\M1_test_r3"
+fc.exe "$o\M1_test\rows.json" "$o\M1_test_r3\rows.json"        # esperado: no se encontraron diferencias
+
+# 2. Control 7: los 26 casos de M1 con el simulador, código M1 frente a código M2
+& $py -B experiments\ambiguous\run_experiment.py --code-root ..\cat-ia-M1 --label M1-demo --out "$n\casos_M1_codigo_M1_$s" --provider demo --repetitions 1
+& $py -B experiments\ambiguous\run_experiment.py --code-root . --label M2-demo --out "$n\casos_M1_codigo_M2_$s" --provider demo --repetitions 1
+& $py -B -c "import json,sys; k=('case','observed_outcome','status','category','correct','context_control','citations','reply_for_review'); f=lambda p:[{x:r[x] for x in k} for r in json.load(open(p,encoding='utf-8'))]; a,b=f(sys.argv[1]),f(sys.argv[2]); print('IDENTICOS' if a==b else [x['case'] for x,y in zip(a,b) if x!=y])" "$n\casos_M1_codigo_M1_$s\rows.json" "$n\casos_M1_codigo_M2_$s\rows.json"
+
+# 3. Control 8: evaluación original (escribe reports\et\evaluation_demo_*.json con fecha y hora)
+$env:CATIA_PROVIDER = "demo"
+& $py -B -m scripts.evaluate | Tee-Object "$n\evaluate_M2_$s.txt"   # esperado: 0.95 · 0.9444 · 0.9167
+Remove-Item Env:CATIA_PROVIDER
+
+# 4. Agregar las evidencias nuevas a las copias publicables y verificar
+& $py scripts\sanitize_evidence.py --user miria --host Miriam
+& $py scripts\sanitize_evidence.py --user miria --host Miriam --verify     # esperado: OK
+
+# 5. Excluir los originales de git (quedan en la copia local)
+Add-Content .gitignore "`n# ET: originales locales; se versionan las copias de reports/et_publico/`n/reports/et/"
+git check-ignore reports\et\pytest_et_M2.txt                    # debe mostrar la ruta
+
+# 6. Documentación, herramienta y evidencias publicables
+git add README.md docs/mejora.md docs/datos_personales.md scripts/sanitize_evidence.py .gitignore
+git commit -m "ET M2: cierre documental y evidencias publicables con manifiesto"
+git add reports/et_publico
+git add -f (Get-ChildItem reports\et_publico -Recurse -Filter *.log).FullName
+git commit -m "ET: evidencias publicables M1 (Ollama) y M2 (determinista)"
+git tag m2-validado
+
+# 7. Verificación final
+git status --short                                               # vacío
+git ls-files reports/et | Measure-Object | Select-Object Count   # 0: los originales no se versionan
+git ls-files reports/et_publico | Measure-Object | Select-Object Count
+git log --oneline -6
+git tag                                                          # ep3-original, m1-validado, m2-protocolo, m2-validado
+git rev-parse --short main                                       # e627a83
+git push --dry-run origin mejora-et-m2                           # debe fallar: DISABLED
+```
+
+Antes del commit del paso 6, se registran en esta sección los resultados reales de los pasos 1 a 4. Si `fc.exe` muestra diferencias, `IDENTICOS` no aparece o `scripts.evaluate` da otras métricas, no se hace commit y se analiza la causa.
