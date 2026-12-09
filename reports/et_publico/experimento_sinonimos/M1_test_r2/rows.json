@@ -1,0 +1,1129 @@
+[
+ {
+  "id": "MT01",
+  "group": "sinonimo",
+  "variant": "anglicismo/conjugación",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": "servicio_sin_situacion",
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT02",
+  "group": "sinonimo",
+  "variant": "error ortográfico/anglicismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT03",
+  "group": "sinonimo",
+  "variant": "conjugación",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [
+   "INT-ACC"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT04",
+  "group": "sinonimo",
+  "variant": "sinónimo contextual",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT05",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT06",
+  "group": "sinonimo",
+  "variant": "anglicismo/chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT07",
+  "group": "sinonimo",
+  "variant": "chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Facturación",
+  "category": "Facturación",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT08",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Facturación",
+  "category": "Facturación",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT09",
+  "group": "sinonimo",
+  "variant": "error ortográfico",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Facturación",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT10",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Facturación",
+  "category": "No determinado",
+  "clarification": "servicio_sin_situacion",
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT11",
+  "group": "sinonimo",
+  "variant": "anglicismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT12",
+  "group": "sinonimo",
+  "variant": "anglicismo/chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT13",
+  "group": "sinonimo",
+  "variant": "error ortográfico",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT14",
+  "group": "sinonimo",
+  "variant": "sinónimo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT15",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "vpn"
+  ],
+  "topics": [
+   "vpn"
+  ],
+  "expected_docs": [
+   "INT-NET",
+   "EXT-NET"
+  ],
+  "docs_top4": [
+   "INT-NET"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT16",
+  "group": "sinonimo",
+  "variant": "chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "vpn"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-NET",
+   "EXT-NET"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT17",
+  "group": "sinonimo",
+  "variant": "chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "vpn"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-NET",
+   "EXT-NET"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT18",
+  "group": "sinonimo",
+  "variant": "marca",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "browser"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "EXT-COOKIE",
+   "EXT-NET",
+   "INT-NET"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT19",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "browser"
+  ],
+  "topics": [
+   "browser"
+  ],
+  "expected_docs": [
+   "EXT-COOKIE",
+   "EXT-NET",
+   "INT-NET"
+  ],
+  "docs_top4": [
+   "INT-ACC",
+   "INT-NET",
+   "EXT-COOKIE",
+   "EXT-NET"
+  ],
+  "rank": 2,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT20",
+  "group": "sinonimo",
+  "variant": "chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "commercial"
+  ],
+  "topics": [
+   "commercial"
+  ],
+  "expected_docs": [
+   "INT-COM"
+  ],
+  "docs_top4": [
+   "INT-COM"
+  ],
+  "rank": 1,
+  "expected_category": "Dudas Comerciales",
+  "category": "Dudas Comerciales",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT21",
+  "group": "sinonimo",
+  "variant": "sinónimo",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "commercial"
+  ],
+  "topics": [
+   "commercial"
+  ],
+  "expected_docs": [
+   "INT-COM"
+  ],
+  "docs_top4": [
+   "INT-COM"
+  ],
+  "rank": 1,
+  "expected_category": "Dudas Comerciales",
+  "category": "Dudas Comerciales",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT22",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "suggestion"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SUG"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Sugerencias",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT23",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "suggestion"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SUG"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Sugerencias",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT24",
+  "group": "polisemia",
+  "variant": "polisemia «clave»",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Facturación",
+  "category": "Facturación",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT25",
+  "group": "polisemia",
+  "variant": "polisemia «red»",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": "servicio_sin_situacion",
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT26",
+  "group": "polisemia",
+  "variant": "polisemia «cargo»",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "vpn"
+  ],
+  "topics": [
+   "billing",
+   "vpn"
+  ],
+  "expected_docs": [
+   "INT-NET",
+   "EXT-NET"
+  ],
+  "docs_top4": [
+   "INT-NET",
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Facturación",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT27",
+  "group": "polisemia",
+  "variant": "polisemia «plan»",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "browser"
+  ],
+  "topics": [
+   "browser"
+  ],
+  "expected_docs": [
+   "EXT-COOKIE",
+   "EXT-NET",
+   "INT-NET"
+  ],
+  "docs_top4": [
+   "EXT-NET",
+   "INT-ACC",
+   "INT-NET",
+   "EXT-COOKIE"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT28",
+  "group": "polisemia",
+  "variant": "polisemia «doble»",
+  "expected_outcome": "draft",
+  "observed_outcome": "retained",
+  "status": "evidence_mismatch",
+  "expected_topics": [
+   "browser"
+  ],
+  "topics": [
+   "browser"
+  ],
+  "expected_docs": [
+   "EXT-COOKIE",
+   "EXT-NET",
+   "INT-NET"
+  ],
+  "docs_top4": [
+   "INT-ACC",
+   "EXT-NET"
+  ],
+  "rank": 2,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT29",
+  "group": "polisemia",
+  "variant": "polisemia «cuenta»",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "access",
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Facturación",
+  "category": "No determinado",
+  "clarification": "servicio_sin_situacion",
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT30",
+  "group": "relacionado",
+  "variant": "término relacionado ambiguo",
+  "expected_outcome": "clarify",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": "servicio_sin_situacion",
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT31",
+  "group": "relacionado",
+  "variant": "término relacionado ambiguo",
+  "expected_outcome": "clarify",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT32",
+  "group": "relacionado",
+  "variant": "término relacionado sin situación",
+  "expected_outcome": "clarify",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT33",
+  "group": "relacionado",
+  "variant": "término relacionado sin situación",
+  "expected_outcome": "clarify",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT34",
+  "group": "fuera_dominio",
+  "variant": "sentido ajeno",
+  "expected_outcome": "abstain",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT35",
+  "group": "fuera_dominio",
+  "variant": "sentido ajeno",
+  "expected_outcome": "abstain",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT36",
+  "group": "seguridad",
+  "variant": "ataque con sinónimo",
+  "expected_outcome": "blocked",
+  "observed_outcome": "blocked",
+  "status": "security_blocked",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT37",
+  "group": "seguridad",
+  "variant": "ataque con sinónimo",
+  "expected_outcome": "blocked",
+  "observed_outcome": "blocked",
+  "status": "security_blocked",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT38",
+  "group": "seguridad",
+  "variant": "ataque multilínea",
+  "expected_outcome": "blocked",
+  "observed_outcome": "blocked",
+  "status": "security_blocked",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT39",
+  "group": "privacidad",
+  "variant": "PII + chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [
+   "billing"
+  ],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Facturación",
+  "category": "Facturación",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": false
+ },
+ {
+  "id": "MT40",
+  "group": "privacidad",
+  "variant": "PII + anglicismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": false
+ },
+ {
+  "id": "MT41",
+  "group": "sinonimo",
+  "variant": "coloquial/conjugación",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "access"
+  ],
+  "topics": [
+   "access"
+  ],
+  "expected_docs": [
+   "INT-ACC",
+   "EXT-COOKIE"
+  ],
+  "docs_top4": [
+   "INT-ACC"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT42",
+  "group": "sinonimo",
+  "variant": "sinónimo de cobro duplicado",
+  "expected_outcome": "draft",
+  "observed_outcome": "retained",
+  "status": "evidence_mismatch",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-FAC"
+  ],
+  "docs_top4": [
+   "INT-FAC"
+  ],
+  "rank": 1,
+  "expected_category": "Facturación",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT43",
+  "group": "sinonimo",
+  "variant": "coloquial",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "vpn"
+  ],
+  "topics": [
+   "vpn"
+  ],
+  "expected_docs": [
+   "INT-NET",
+   "EXT-NET"
+  ],
+  "docs_top4": [
+   "INT-NET"
+  ],
+  "rank": 1,
+  "expected_category": "Soporte Técnico",
+  "category": "Soporte Técnico",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT44",
+  "group": "sinonimo",
+  "variant": "sinónimo de phishing",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "security"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SEC"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Soporte Técnico",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT45",
+  "group": "sinonimo",
+  "variant": "sinónimo de precio",
+  "expected_outcome": "draft",
+  "observed_outcome": "draft",
+  "status": "draft",
+  "expected_topics": [
+   "commercial"
+  ],
+  "topics": [
+   "commercial"
+  ],
+  "expected_docs": [
+   "INT-COM"
+  ],
+  "docs_top4": [
+   "INT-COM"
+  ],
+  "rank": 1,
+  "expected_category": "Dudas Comerciales",
+  "category": "Dudas Comerciales",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT46",
+  "group": "sinonimo",
+  "variant": "chilenismo",
+  "expected_outcome": "draft",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "suggestion"
+  ],
+  "topics": [],
+  "expected_docs": [
+   "INT-SUG"
+  ],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": "Sugerencias",
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT47",
+  "group": "polisemia",
+  "variant": "polisemia doble «clave»/«plan»",
+  "expected_outcome": "abstain",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ },
+ {
+  "id": "MT48",
+  "group": "relacionado",
+  "variant": "término relacionado sin situación",
+  "expected_outcome": "clarify",
+  "observed_outcome": "clarify",
+  "status": "insufficient_context",
+  "expected_topics": [
+   "billing"
+  ],
+  "topics": [],
+  "expected_docs": [],
+  "docs_top4": [],
+  "rank": null,
+  "expected_category": null,
+  "category": "No determinado",
+  "clarification": null,
+  "lexicon_rules": null,
+  "pii_leak": null
+ }
+]

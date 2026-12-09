@@ -1,0 +1,89 @@
+{
+  "captured_at": "2026-12-08T22:08:56.805655+00:00",
+  "code_root": "%USERPROFILE%\\Downloads\\cat-ia-ET",
+  "provider": "ollama",
+  "python": "3.13.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "ollama_url": "http://127.0.0.1:11435",
+  "model": "qwen2.5:1.5b",
+  "prompt_v5_sha256": "70db1edb354c8ac396a76da11e1b82c79d70e4f333a9e39684dca7112191193c",
+  "rag_config": {
+    "chunk_words": 110,
+    "overlap_words": 20,
+    "top_k": 4,
+    "min_score": 0.06,
+    "max_context_chars": 6500,
+    "semantic_weight": 0.55,
+    "prompt_version": "v3"
+  },
+  "source_parameters": {
+    "catia/generation.py": {
+      "options": [
+        "{\"temperature\": 0, \"num_predict\": 1100, \"num_ctx\": 8192}"
+      ],
+      "timeouts": [
+        "120"
+      ]
+    },
+    "catia/orchestration.py": {
+      "options": [
+        "{\"temperature\": 0, \"num_predict\": 80, \"num_ctx\": 2048}",
+        "{\"temperature\": 0, \"num_predict\": 80, \"num_ctx\": 4096}"
+      ],
+      "timeouts": [
+        "60",
+        "90"
+      ]
+    }
+  },
+  "cases_sha256": "f5a49f27b66a59106cc1467b0fdc0d7ead8947d52232944508e80e5422e47170",
+  "runner_sha256": "92e7954df774cdaa26f4fa94d9f72521cf6d38d0fce3c2a61fa58562408ca017",
+  "git_commit": "16e34af782d40f686263293bad41ce3cc86195b9",
+  "git_describe": "ep3-original-6-g16e34af",
+  "git_dirty_tracked": false,
+  "ollama_version": "0.33.3",
+  "model_digest": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b",
+  "model_details": {
+    "parent_model": "",
+    "format": "gguf",
+    "family": "qwen2",
+    "families": [
+      "qwen2"
+    ],
+    "parameter_size": "1.5B",
+    "quantization_level": "Q4_K_M",
+    "context_length": 32768,
+    "embedding_length": 1536
+  },
+  "label": "M1-mejora-et",
+  "repetitions": 3,
+  "subset": false,
+  "case_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10"
+  ]
+}

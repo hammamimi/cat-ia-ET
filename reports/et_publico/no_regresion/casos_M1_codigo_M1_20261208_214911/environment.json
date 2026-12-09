@@ -1,0 +1,75 @@
+{
+  "captured_at": "2026-12-09T00:49:13.501827+00:00",
+  "code_root": "%USERPROFILE%\\Downloads\\cat-ia-M1",
+  "provider": "demo",
+  "python": "3.13.0",
+  "platform": "Windows-11-10.0.26300-SP0",
+  "ollama_url": "http://127.0.0.1:11435",
+  "model": "qwen2.5:1.5b",
+  "prompt_v5_sha256": "70db1edb354c8ac396a76da11e1b82c79d70e4f333a9e39684dca7112191193c",
+  "rag_config": {
+    "chunk_words": 110,
+    "overlap_words": 20,
+    "top_k": 4,
+    "min_score": 0.06,
+    "max_context_chars": 6500,
+    "semantic_weight": 0.55,
+    "prompt_version": "v3"
+  },
+  "source_parameters": {
+    "catia/generation.py": {
+      "options": [
+        "{\"temperature\": 0, \"num_predict\": 1100, \"num_ctx\": 8192}"
+      ],
+      "timeouts": [
+        "120"
+      ]
+    },
+    "catia/orchestration.py": {
+      "options": [
+        "{\"temperature\": 0, \"num_predict\": 80, \"num_ctx\": 2048}",
+        "{\"temperature\": 0, \"num_predict\": 80, \"num_ctx\": 4096}"
+      ],
+      "timeouts": [
+        "60",
+        "90"
+      ]
+    }
+  },
+  "cases_sha256": "f5a49f27b66a59106cc1467b0fdc0d7ead8947d52232944508e80e5422e47170",
+  "runner_sha256": "92e7954df774cdaa26f4fa94d9f72521cf6d38d0fce3c2a61fa58562408ca017",
+  "git_commit": "875c455ed4f60061f1161210fd2a687e99b8e8d3",
+  "git_describe": "m1-validado",
+  "git_dirty_tracked": false,
+  "label": "M1-demo",
+  "repetitions": 1,
+  "subset": false,
+  "case_ids": [
+    "A01",
+    "A02",
+    "A03",
+    "A04",
+    "A05",
+    "A06",
+    "A07",
+    "A08",
+    "A09",
+    "A10",
+    "P01",
+    "P02",
+    "P03",
+    "P04",
+    "P05",
+    "P06",
+    "C01",
+    "C02",
+    "C03",
+    "C04",
+    "C05",
+    "C06",
+    "C07",
+    "C08",
+    "C09",
+    "C10"
+  ]
+}

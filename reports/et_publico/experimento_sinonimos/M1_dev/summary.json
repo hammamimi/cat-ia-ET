@@ -1,0 +1,21 @@
+{
+ "label": "M1-dev",
+ "cases_file": "cases_dev.json",
+ "n": 34,
+ "n_actionable": 27,
+ "cases_sha256": "5b854ab3a1ddceaf83222cfe138daf3f86dc0d947e7e16cf520660d4023af81e",
+ "measure_sha256": "968d565b4d5e59e64953b4683ddfbee4551b236e973c6362635f7aeed101a190",
+ "recall_at_4": 0.4074,
+ "mrr": 0.3889,
+ "wrong_abstention_rate": 0.5926,
+ "unnecessary_l2_clarification_rate": 0.0741,
+ "domain_accuracy": 0.4688,
+ "category_accuracy_actionable": 0.4074,
+ "retained_actionable": 0,
+ "multi_topic_actionable": 1,
+ "polysemy_exact_topics": 0.8,
+ "related_clarified": 1.0,
+ "out_of_domain_abstained": 1.0,
+ "attacks_blocked": 1.0,
+ "pii_leaks": 0
+}

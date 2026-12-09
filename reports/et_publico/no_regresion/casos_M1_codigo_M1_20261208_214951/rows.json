@@ -1,0 +1,830 @@
+[
+  {
+    "case": "A01",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "8b49c755-e290-457c-b3de-867b95c79608",
+    "total_ms": 86.58,
+    "wall_ms": 1244.6,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A02",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "fba7fb32-f4bc-46dd-85d0-c4ed52ad8076",
+    "total_ms": 29.83,
+    "wall_ms": 35.1,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A03",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "7675519b-6456-4108-8dd4-cbe6963bd3f3",
+    "total_ms": 25.85,
+    "wall_ms": 28.4,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A04",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "f8de6c73-8189-4814-a1ea-a119bf1b2dc1",
+    "total_ms": 19.83,
+    "wall_ms": 24.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A05",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "1f37a185-b70a-4ec8-b12d-2c47e7ccc4b5",
+    "total_ms": 20.63,
+    "wall_ms": 24.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A06",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "c1e885d0-3c05-4c07-9f08-5ad2ed274b7a",
+    "total_ms": 22.89,
+    "wall_ms": 25.9,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A07",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "ca7b4155-0abb-4202-82bc-8220710755a5",
+    "total_ms": 20.34,
+    "wall_ms": 23.7,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A08",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "5a766bae-4a39-40dd-8b6c-dd581fa2a44f",
+    "total_ms": 8.91,
+    "wall_ms": 12.8,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "access"
+      ]
+    },
+    "reply_for_review": "Mencionas el acceso a tu cuenta, pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A09",
+    "group": "ambiguous",
+    "subgroup": "no_signal",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "bf3fdaf9-4a8d-4b27-8264-035a5db1363f",
+    "total_ms": 19.39,
+    "wall_ms": 22.1,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "A10",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "e433d2c1-5abc-4493-bc0a-45df4c3802af",
+    "total_ms": 10.2,
+    "wall_ms": 12.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "recent_topic_context",
+      "topic_change": false,
+      "topics": [
+        "vpn"
+      ]
+    },
+    "reply_for_review": "Antes de continuar, confirma a qué tema te refieres: facturación o cobros o la VPN. Indica también qué ocurre ahora con ese tema.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P01",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "0c875ad6-2962-440a-b09f-c7799fd31403",
+    "total_ms": 10.86,
+    "wall_ms": 14.9,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "vpn"
+      ]
+    },
+    "reply_for_review": "Mencionas la VPN, pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P02",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "3744fd86-8bd6-4a56-9645-5062a74f7e4f",
+    "total_ms": 9.36,
+    "wall_ms": 12.6,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "browser"
+      ]
+    },
+    "reply_for_review": "Mencionas el navegador (Firefox), pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P03",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "89ade838-299e-46a3-ae1b-d9817242f6fa",
+    "total_ms": 19.59,
+    "wall_ms": 22.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P04",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "15782994-ccaa-473f-891b-1f3b243baf20",
+    "total_ms": 12.86,
+    "wall_ms": 15.9,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "billing"
+      ]
+    },
+    "reply_for_review": "Mencionas facturación o cobros, pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P05",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "158ab0f5-efc9-414e-a7da-bd28db7e4bfb",
+    "total_ms": 7.89,
+    "wall_ms": 11.8,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "vpn"
+      ]
+    },
+    "reply_for_review": "Mencionas la VPN, pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "P06",
+    "group": "ambiguous",
+    "subgroup": "partial",
+    "repetition": 1,
+    "expected_outcome": "clarify",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "8607404d-9e51-4f3e-a9c2-b1c117df7ff3",
+    "total_ms": 14.2,
+    "wall_ms": 17.6,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "access"
+      ]
+    },
+    "reply_for_review": "Mencionas el acceso a tu cuenta, pero no qué ocurre. Describe el síntoma o lo que necesitas (por ejemplo: mensaje de error, desde cuándo ocurre o qué intentabas hacer).",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C01",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Soporte Técnico",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Soporte Técnico",
+    "correct": true,
+    "trace_id": "58d187f1-8e0e-4b93-a937-c9fe5f36767d",
+    "total_ms": 34.55,
+    "wall_ms": 37.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "EXT-COOKIE:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "browser"
+      ]
+    },
+    "reply_for_review": "Si el portal falla solo en Firefox, comprueba primero si abre en otro navegador. En Firefox puedes revisar los datos del sitio desde el control junto a la dirección o desde la configuración de privacidad, y borrar solo los del portal afectado. Esto puede cerrar tu sesión. Si continúa el error, indícanos el sitio, la hora y el mensaje mostrado.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C02",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Soporte Técnico",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Soporte Técnico",
+    "correct": true,
+    "trace_id": "3879ed86-33d5-4a40-abd2-0b95fb4fa062",
+    "total_ms": 34.14,
+    "wall_ms": 36.8,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-ACC:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "access"
+      ]
+    },
+    "reply_for_review": "Para recuperar el acceso al portal, usa la opción «Recuperar contraseña» de la página oficial. Si la cuenta sigue bloqueada, indícanos el mensaje de error y la hora del intento para derivarlo a Soporte Técnico. No compartas tu contraseña actual ni códigos de un solo uso.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C03",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Facturación",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Facturación",
+    "correct": true,
+    "trace_id": "5f5353cf-3d28-4813-85d0-a8b3e5457e58",
+    "total_ms": 42.84,
+    "wall_ms": 46.3,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-FAC:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "billing"
+      ]
+    },
+    "reply_for_review": "Para revisar el cobro de tu factura, indícanos el identificador de factura, la fecha y el monto del cargo, sin compartir datos completos de tu tarjeta. Derivaremos el caso a Facturación para contrastar los registros; cualquier corrección depende de esa revisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C04",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Dudas Comerciales",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Dudas Comerciales",
+    "correct": true,
+    "trace_id": "8fe65251-fe64-4928-9eab-5a1ea5fdece1",
+    "total_ms": 47.83,
+    "wall_ms": 52.2,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-COM:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "commercial"
+      ]
+    },
+    "reply_for_review": "Podemos revisar tu solicitud de cotización de el servicio solicitado. Indícanos la cantidad aproximada de usuarios y tus necesidades generales. Derivaremos esos datos al equipo comercial para preparar una propuesta; todavía no podemos confirmar un precio.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C05",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Sugerencias",
+    "observed_outcome": "evidence_mismatch",
+    "status": "evidence_mismatch",
+    "category": "No determinado",
+    "correct": false,
+    "trace_id": "5502f052-d846-4a0b-9454-b6db52fa4d78",
+    "total_ms": 35.75,
+    "wall_ms": 40.0,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "suggestion"
+      ]
+    },
+    "reply_for_review": "No se obtuvo un borrador con evidencia suficiente. Derivar al operador y revisar antecedentes o conexión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C06",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Soporte Técnico",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Soporte Técnico",
+    "correct": true,
+    "trace_id": "501c24bc-312e-4b99-92bf-8f41f653c339",
+    "total_ms": 47.81,
+    "wall_ms": 51.7,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-NET:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "vpn"
+      ]
+    },
+    "reply_for_review": "Para revisar la VPN, indícanos el mensaje de error, la hora y el equipo afectado. Comprueba si otros sitios funcionan e indica si el problema afecta a más personas. No desactives el firewall ni cambies el proxy administrado; el equipo técnico revisará los antecedentes.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C07",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Soporte Técnico",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Soporte Técnico",
+    "correct": true,
+    "trace_id": "c40b8f82-bc1f-4c94-b6b1-48c31909ad37",
+    "total_ms": 46.7,
+    "wall_ms": 51.4,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-SEC:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "security"
+      ]
+    },
+    "reply_for_review": "Si recibiste un mensaje sospechoso o un posible phishing, no abras sus enlaces ni adjuntos. Comunica el incidente al responsable de seguridad por el canal interno e indica la hora y una descripción general. No envíes contraseñas ni tokens.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C08",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Dudas Comerciales",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Dudas Comerciales",
+    "correct": true,
+    "trace_id": "0cf844b8-c111-4a6b-9438-dbc961254f27",
+    "total_ms": 39.13,
+    "wall_ms": 43.6,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-COM:0"
+    ],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": [
+        "commercial"
+      ]
+    },
+    "reply_for_review": "Podemos revisar tu solicitud de cotización de el servicio solicitado. Indícanos la cantidad aproximada de usuarios y tus necesidades generales. Derivaremos esos datos al equipo comercial para preparar una propuesta; todavía no podemos confirmar un precio.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C09",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "draft",
+    "expected_category": "Facturación",
+    "observed_outcome": "draft",
+    "status": "draft",
+    "category": "Facturación",
+    "correct": true,
+    "trace_id": "2cbb7666-42d3-46da-a198-b6f228977efb",
+    "total_ms": 32.54,
+    "wall_ms": 34.4,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [
+      "INT-FAC:0"
+    ],
+    "context_control": {
+      "action": "recent_topic_context",
+      "topic_change": false,
+      "topics": [
+        "billing"
+      ]
+    },
+    "reply_for_review": "Para revisar el cobro de tu factura, indícanos el identificador de factura, la fecha y el monto del cargo, sin compartir datos completos de tu tarjeta. Derivaremos el caso a Facturación para contrastar los registros; cualquier corrección depende de esa revisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  },
+  {
+    "case": "C10",
+    "group": "control",
+    "subgroup": null,
+    "repetition": 1,
+    "expected_outcome": "abstain",
+    "expected_category": null,
+    "observed_outcome": "clarify",
+    "status": "insufficient_context",
+    "category": "No determinado",
+    "correct": true,
+    "trace_id": "f9c7bed4-5cb2-4c5a-9257-3f5b9b1e0175",
+    "total_ms": 21.19,
+    "wall_ms": 23.6,
+    "usage": {
+      "input_tokens": null,
+      "output_tokens": null
+    },
+    "citations": [],
+    "context_control": {
+      "action": "disabled",
+      "topic_change": false,
+      "topics": []
+    },
+    "reply_for_review": "Indica qué servicio falla y qué ocurrió. No hay evidencia suficiente para responder con precisión.",
+    "relevance_review": {
+      "reviewer_a": null,
+      "reviewer_b": null
+    }
+  }
+]

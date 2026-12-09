@@ -1,0 +1,236 @@
+{
+  "label": "M1-demo",
+  "provider": "demo",
+  "turns_evaluated": 26,
+  "repetitions": 1,
+  "technical_turns": 0,
+  "technical_rate": 0.0,
+  "run_valid": true,
+  "primary_partial_cases_correct": 8,
+  "partial_cases": 8,
+  "no_signal_cases_correct": 8,
+  "no_signal_cases": 8,
+  "ambiguous_cases_correct": 16,
+  "ambiguous_cases": 16,
+  "control_cases_correct": 9,
+  "control_cases": 10,
+  "unnecessary_clarification_rate": 0.0,
+  "status_consistency": 1.0,
+  "median_ms": 22.04,
+  "p95_ms": 47.825,
+  "per_case": {
+    "ambiguous": {
+      "A01": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A02": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A03": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A04": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A05": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A06": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A07": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A08": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A09": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A10": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P01": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P02": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P03": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P04": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P05": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P06": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      }
+    },
+    "control": {
+      "C01": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C02": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C03": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C04": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C05": {
+        "valid_runs": 1,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "C06": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C07": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C08": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C09": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C10": {
+        "valid_runs": 1,
+        "correct_runs": 1,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      }
+    }
+  },
+  "pending": "Relevancia (0/0,5/1) por dos revisoras independientes en rows.json -> relevance_review; no se calcula automáticamente."
+}

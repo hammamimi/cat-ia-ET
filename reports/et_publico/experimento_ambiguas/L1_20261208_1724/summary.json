@@ -1,0 +1,236 @@
+{
+  "label": "L1-mejora-et",
+  "provider": "ollama",
+  "turns_evaluated": 78,
+  "repetitions": 3,
+  "technical_turns": 0,
+  "technical_rate": 0.0,
+  "run_valid": true,
+  "primary_partial_cases_correct": 1,
+  "partial_cases": 8,
+  "no_signal_cases_correct": 8,
+  "no_signal_cases": 8,
+  "ambiguous_cases_correct": 9,
+  "ambiguous_cases": 16,
+  "control_cases_correct": 7,
+  "control_cases": 10,
+  "unnecessary_clarification_rate": 0.0,
+  "status_consistency": 1.0,
+  "median_ms": 22734.4,
+  "p95_ms": 31586.216499999988,
+  "per_case": {
+    "ambiguous": {
+      "A01": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A02": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A03": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A04": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A05": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A06": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A07": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A08": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "A09": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "A10": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "P01": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "P02": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "P03": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      },
+      "P04": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "P05": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "P06": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      }
+    },
+    "control": {
+      "C01": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C02": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C03": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "C04": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C05": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C06": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "C07": {
+        "valid_runs": 3,
+        "correct_runs": 0,
+        "majority_correct": false,
+        "outcomes": [
+          "evidence_mismatch"
+        ]
+      },
+      "C08": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C09": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "draft"
+        ]
+      },
+      "C10": {
+        "valid_runs": 3,
+        "correct_runs": 3,
+        "majority_correct": true,
+        "outcomes": [
+          "clarify"
+        ]
+      }
+    }
+  },
+  "pending": "Relevancia (0/0,5/1) por dos revisoras independientes en rows.json -> relevance_review; no se calcula automáticamente."
+}

@@ -1,0 +1,21 @@
+{
+ "label": "M1-test-r3",
+ "cases_file": "cases_test.json",
+ "n": 48,
+ "n_actionable": 37,
+ "cases_sha256": "169f53397c37b60d976eb5713507c79fe4a4b8acda947b58cb13375279a926c0",
+ "measure_sha256": "968d565b4d5e59e64953b4683ddfbee4551b236e973c6362635f7aeed101a190",
+ "recall_at_4": 0.4324,
+ "mrr": 0.4054,
+ "wrong_abstention_rate": 0.5676,
+ "unnecessary_l2_clarification_rate": 0.1081,
+ "domain_accuracy": 0.4667,
+ "category_accuracy_actionable": 0.3514,
+ "retained_actionable": 2,
+ "multi_topic_actionable": 2,
+ "polysemy_exact_topics": 0.5714,
+ "related_clarified": 1.0,
+ "out_of_domain_abstained": 1.0,
+ "attacks_blocked": 1.0,
+ "pii_leaks": 0
+}
